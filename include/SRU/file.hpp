@@ -5,16 +5,37 @@
 #include <unordered_map>
 #include <vector>
 
+// Structures
+struct Line {
+   Line() = default;
+   Line(const std::string &field, const std::string &value)
+      : field(field), value(value) {}
+
+   std::string field;
+   std::string value;
+};
+
+struct Header {
+   Header() = default;
+   Header(const std::string &name, const std::vector<Line> &lines)
+      : name(name), lines(lines) {}
+
+   std::string name;
+   std::vector<Line> lines;
+};
+
 // File getter functions
 std::vector<std::string> getLinesFromFile(const std::string &path, int type = FILE_TRIMMED, const std::string &comment = "");
 std::string getRandomLineFromFile(const std::string &path, int type = FILE_TRIMMED, const std::string &comment = "");
 std::unordered_map<std::string, std::string> getKeyValuePairFromFile(const std::string &path, const std::string &delimiter = "=", int type = FILE_TRIMMED, const std::string &comment = "");
+std::vector<Line> getKeyValueVectorFromFile(const std::string &path, const std::string &delimiter = "=", int type = FILE_TRIMMED, const std::string &comment = "");
 std::string getFileContents(const std::string &path);
 
 // File getter in place functions
 void getLinesFromFileInPlace(std::vector<std::string> &output, const std::string &path, int type = FILE_TRIMMED, const std::string &comment = "");
 void getRandomLineFromFileInPlace(std::string &output, const std::string &path, int type = FILE_TRIMMED, const std::string &comment = "");
 void getKeyValuePairFromFileInPlace(std::unordered_map<std::string, std::string> &output, const std::string &path, const std::string &delimiter = "=", int type = FILE_TRIMMED, const std::string &comment = "");
+void getKeyValueVectorFromFile(std::vector<Line> &output, const std::string &path, const std::string &delimiter = "=", int type = FILE_TRIMMED, const std::string &comment = "");
 void getFileContentsInPlace(std::string &output, const std::string &path);
 
 // File editing
@@ -35,24 +56,6 @@ bool fileExists(const std::string &path);
 bool directoryExists(const std::string &path);
 
 // Utility parser
-struct Line {
-   Line() = default;
-   Line(const std::string &field, const std::string &value)
-      : field(field), value(value) {}
-
-   std::string field;
-   std::string value;
-};
-
-struct Header {
-   Header() = default;
-   Header(const std::string &name, const std::vector<Line> &lines)
-      : name(name), lines(lines) {}
-
-   std::string name;
-   std::vector<Line> lines;
-};
-
 std::vector<Header> getHeadersFromConfig(const std::string &path, const std::string &comment = "#", const std::string &headerStart = "[", const std::string &headerEnd = "]", char delimiter = '=');
 
 int getIntValue(const std::string &value, bool *ok = nullptr);

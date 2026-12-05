@@ -20,6 +20,12 @@ std::string getRandomLineFromFile(const std::string &path, int type, const std::
    return line;
 }
 
+std::vector<Line> getKeyValueVectorFromFile(const std::string &path, const std::string &delimiter, int type, const std::string &comment) {
+   std::vector<Line> output;
+   getKeyValueVectorFromFile(output, path, delimiter, type, comment);
+   return output;
+}
+
 std::unordered_map<std::string, std::string> getKeyValuePairFromFile(const std::string &path, const std::string &delimiter, int type, const std::string &comment) {
    std::unordered_map<std::string, std::string> map;
    getKeyValuePairFromFileInPlace(map, path, delimiter, type, comment);
@@ -131,6 +137,53 @@ void getKeyValuePairFromFileInPlace(std::unordered_map<std::string, std::string>
 
          if (!key.empty()) {
             output[key] = value;
+         }
+      }
+   }
+}
+
+void getKeyValueVectorFromFile(std::vector<Line> &output, const std::string &path, const std::string &delimiter, int type, const std::string &comment) {
+   std::ifstream file (path);
+   if (!file.is_open()) {
+      SRULibWarning("srulib::getKeyValueVectorFromFileInPlace/srulib::getKeyValueVectorFromFile: Could not open file '%s'. Path exists: %d. Path is file: %d. If both are true check your permissions.\n", path.c_str(), std::filesystem::exists(path), std::filesystem::is_regular_file(path));
+      return;
+   }
+
+   std::string line;
+   while (std::getline(file, line)) {
+      if (type == FILE_TRIMMED_COMMENTS && !comment.empty()) {
+         if (size_t pos = line.find_first_of(comment); pos != std::string::npos) {
+            line.erase(pos);
+         }
+      }
+      size_t pos = line.find(delimiter);
+
+      // There's no delimiter, push line with no value
+      if (pos == std::string::npos) {
+         if (type == FILE_RAW) {
+            output.emplace_back(line, "");
+         }
+         else {
+            trimInPlace(line);
+            if (!line.empty()) {
+               output.emplace_back(line, "");
+            }
+         }
+         continue;
+      }
+
+      std::string key = line.substr(0, pos);
+      std::string value = line.substr(pos + delimiter.size());
+
+      if (type == FILE_RAW) {
+         output.emplace_back(key, value);
+      }
+      else {
+         trimInPlace(key);
+         trimInPlace(value);
+
+         if (!key.empty()) {
+            output.emplace_back(key, value);
          }
       }
    }

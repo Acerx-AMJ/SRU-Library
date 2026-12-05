@@ -314,6 +314,23 @@ Call the error/warning callback with the given message. Uses printf syntax.
 # file.hpp
 Responsible for providing common file I/O utilities.
 
+### Line/Header Structs
+```cpp
+struct Line {
+   std::string field;
+   std::string value;
+};
+```
+A line containing a field and value.
+
+```cpp
+struct Header {
+   std::string name;
+   std::vector<Line> lines;
+};
+```
+A header containing its name and lines associated with it.
+
 ### getLinesFromFile
 ```cpp
 std::vector<std::string> getLinesFromFile(const std::string &path, int type = FILE_TRIMMED, const std::string &comment = "");
@@ -332,6 +349,12 @@ std::unordered_map<std::string, std::string> getKeyValuePairFromFile(const std::
 ```
 Get a key value pair from a file. See [File Constants](#file-constants) for read types. Lines are expected to be in format **KEY=VALUE**. Unless read type is set to **FILE_RAW**, empty keys will be ignored. Values, however, can be empty and if no delimiter is found in a line then the line will be used as a key with an empty value.
 
+### getKeyValueVectorFromFile
+```cpp
+std::vector<Line> getKeyValueVectorFromFile(const std::string &path, const std::string &delimiter = "=", int type = FILE_TRIMMED, const std::string &comment = "");
+```
+Get a vector of key value pairs from a file. See [File Constants](#file-constants) for read types. Lines are expected to be in format **KEY=VALUE**. Unless read type is set to **FILE_RAW**, empty keys will be ignored. Values, however, can be empty and if no delimiter is found in a line then the line will be used as a key with an empty value.
+
 ### getFileContents
 ```cpp
 std::string getFileContents(const std::string &path);
@@ -343,6 +366,7 @@ Reads entire file into a string.
 void getLinesFromFileInPlace(std::vector<std::string> &output, const std::string &path, int type = FILE_TRIMMED, const std::string &comment = "");
 void getRandomLineFromFileInPlace(std::string &output, const std::string &path, int type = FILE_TRIMMED, const std::string &comment = "");
 void getKeyValuePairFromFileInPlace(std::unordered_map<std::string, std::string> &output, const std::string &path, const std::string &delimiter = "=", int type = FILE_TRIMMED, const std::string &comment = "");
+void getKeyValueVectorFromFile(std::vector<Line> &output, const std::string &path, const std::string &delimiter = "=", int type = FILE_TRIMMED, const std::string &comment = "");
 void getFileContentsInPlace(std::string &output, const std::string &path);
 ```
 Same as the previous functions but store output directly in a variable.
@@ -388,23 +412,6 @@ bool fileExists(const std::string &path);
 bool directoryExists(const std::string &path);
 ```
 Returns whether path/file/directory exists.
-
-### Line/Header Structs
-```cpp
-struct Line {
-   std::string field;
-   std::string value;
-};
-```
-A line containing a field and value.
-
-```cpp
-struct Header {
-   std::string name;
-   std::vector<Line> lines;
-};
-```
-A header containing its name and lines associated with it.
 
 ### getHeadersFromConfig
 ```cpp
