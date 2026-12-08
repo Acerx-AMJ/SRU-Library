@@ -8,6 +8,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 add_library(srulib STATIC
    source/assets.cpp
    source/audio.cpp
+   source/camera.cpp
    source/error.cpp
    source/file.cpp
    source/particles.cpp
