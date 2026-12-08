@@ -48,8 +48,7 @@ struct SRUCamera {
    float zoomMax = 0.0f;
 
    float shakeStrength = 0.0f;
-   float shakeDuration = 0.0f;
-   float shakeInterval = 0.0f;
+   float shakeFrequency = 0.0f;
    float shakeTimer = 0.0f;
-   float shakeTick = 0.0f;
+   float lastShakeUpdate = 0.0f;
 };

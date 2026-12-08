@@ -5,9 +5,9 @@
 // Constructors
 
 SRUCamera::SRUCamera(Rectangle view) {
-   camera.offset = getWindowSize() / 2.0f;
-   camera.target = R4origin(view, CENTER);
-   camera.zoom = fminf(GetScreenWidth() / view.width, GetScreenHeight() / view.height);
+   this->offset = getWindowSize() / 2.0f;
+   this->position = R4origin(view, CENTER);
+   this->zoom = fminf(GetScreenWidth() / view.width, GetScreenHeight() / view.height);
    snap();
 }
 
@@ -52,10 +52,8 @@ Vector2 SRUCamera::clampPoint(Vector2 point) const {
 
 void SRUCamera::shake(float strength, float duration, float frequency) {
    shakeStrength = strength;
-   shakeDuration = duration;
+   shakeFrequency = (frequency > 0.0f ? 1.0f / frequency : 0.0f);
    shakeTimer = duration;
-   shakeInterval = (frequency > 0.0f ? 1.0f / frequency : 0.0f);
-   shakeTimer = shakeInterval;
 }
 
 void SRUCamera::snap() {
@@ -91,20 +89,17 @@ void SRUCamera::update(float dt) {
 
    // Camera shake
    if (shakeTimer > 0.0f) {
-      shakeTimer = fmaxf(shakeTimer - dt, 0.0f);
-      shakeTick += dt;
+      shakeTimer -= dt;
+      lastShakeUpdate += dt;
 
-      if (shakeTick >= shakeInterval) {
-         shakeTick -= shakeInterval;
+      if (lastShakeUpdate >= shakeFrequency) {
+         lastShakeUpdate = 0.0f;
          float angle = randomFloat(0.0f, 2.0f * PI);
-         float falloff = (shakeDuration > 0.0f ? shakeTimer / shakeDuration : 0.0f);
-         shakeOffset = V2(cosf(angle), sinf(angle)) * (shakeStrength * falloff);
-      }
-
-      if (shakeTimer <= 0.0f) {
-         shakeOffset = V2();
+         shakeOffset.x += sin(angle) * shakeStrength * shakeTimer;
+         shakeOffset.y += cos(angle) * shakeStrength * shakeTimer;
       }
    }
+   shakeOffset = Vector2Lerp(shakeOffset, V2(), shakeStrength * shakeFrequency * dt);
    camera.offset = offset + shakeOffset;
 }
 

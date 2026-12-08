@@ -8,6 +8,7 @@ SRU-Lib is a simple C++ utility library designed for use with Raylib to reduce r
 - [Documentation](#documentation)
 - - [assets.hpp](#assetshpp)
 - - [audio.hpp](#audiohpp)
+- - [camera.hpp](#camerahpp)
 - - [constants.hpp](#constantshpp)
 - - [error.hpp](#errorhpp)
 - - [file.hpp](#filehpp)
@@ -101,6 +102,7 @@ target_link_libraries(${PROJECT_NAME} PRIVATE raylib srulib)
 Here you will find the documentation of all headers, functions and structures found in the library. Select by header:
 - [assets.hpp](#assetshpp)
 - [audio.hpp](#audiohpp)
+- [camera.hpp](#camerahpp)
 - [constants.hpp](#constantshpp)
 - [error.hpp](#errorhpp)
 - [file.hpp](#filehpp)
@@ -230,6 +232,121 @@ void playRawSound(Sound sound);
 void playRawSound(Sound sound, float pitch, float volume);
 ```
 Plays a sound. If no pitch and volume is supplied then random pitch and default volume is used instead.
+
+# camera.hpp
+Responsible for providing a smooth camera class.
+
+### SRUCamera
+```cpp
+struct SRUCamera {
+   Camera2D camera = {V2(), V2(), 0.0f, 1.0f};
+   Rectangle boundaries = R4();
+
+   Vector2 offset = V2();
+   Vector2 position = V2();
+   Vector2 current = V2();
+   Vector2 shakeOffset = V2();
+
+   float zoom = 1.0f;
+   float smoothSpeed = 0.0f;
+   float zoomSpeed = 0.0f;
+   float zoomMin = 0.0f;
+   float zoomMax = 0.0f;
+
+   float shakeStrength = 0.0f;
+   float shakeDuration = 0.0f;
+   float shakeInterval = 0.0f;
+   float shakeTimer = 0.0f;
+   float shakeTick = 0.0f;
+
+   SRUCamera() = default;
+   SRUCamera(Rectangle view);
+   SRUCamera(Vector2 offset, Vector2 target, float zoom);
+
+   Rectangle getBoundaries() const;
+   Vector2 screenToWorld(Vector2 point) const;
+   Vector2 worldToScreen(Vector2 point) const;
+   Vector2 clampPoint(Vector2 point) const;
+
+   constexpr operator Camera2D &();
+   constexpr operator const Camera2D &() const;
+
+   void shake(float strength, float duration, float frequency = 20.0f);
+   void snap();
+   void update(float dt);
+   void moveAround(int up, int down, int left, int right, float speed, float dt);
+   void zoomInOut(float delta, float speed, float dt);
+};
+```
+- **boundaries** - boundaries, which the camera should not get outside of. Does not clamp zoom, so the camera can get out in the form of zooming outside of the boundaries. And shaking the camera can also make it temporarily go outside of the boundaries.
+- **zoom** - target zoom.
+- **smoothSpeed** - smoothing for camera moving around.
+- **zoomSpeed** - smoothing for zooming in and out.
+- **zoomMin** - minimum zoom. Must be > 0.
+- **zoomMax** - maximum zoom. Must be > 0.
+
+Camera must be updated every frame using `SRUCamera::update` or most of the features will not work.
+
+### SRUCamera Constructors
+```cpp
+SRUCamera::SRUCamera(Rectangle view);
+```
+Initializes the camera so that it fits the view perfectly.
+
+```cpp
+SRUCamera::SRUCamera(Vector2 offset, Vector2 target, float zoom);
+```
+Initializes the Raylib's camera with **offset**, **target** and **zoom** fields set. Rotation is 0 by default.
+
+### SRUCamera::getBoundaries
+```cpp
+Rectangle SRUCamera::getBoundaries() const;
+```
+Get the physical world-space boundaries of the camera.
+
+### SRUCamera::screenToWorld/worldToScreen
+```cpp
+Vector2 SRUCamera::screenToWorld(Vector2 point) const;
+Vector2 SRUCamera::worldToScreen(Vector2 point) const;
+```
+Translates screen to world/world to screen coordinates respectively.
+
+### SRUCamera::clampPoint
+```cpp
+Vector2 SRUCamera::clampPoint(Vector2 point) const;
+```
+Clamps the point to be inside of the camera based on the **boundaries** property.
+
+### SRUCamera::operator Camera2D&
+```cpp
+constexpr SRUCamera::operator Camera2D &();
+constexpr SRUCamera::operator const Camera2D &() const;
+```
+Returns SRUCamera::camera field. For use in **BeginMode2D(srucamera)**.
+
+### SRUCamera::shake
+```cpp
+void SRUCamera::shake(float strength, float duration, float frequency = 20.0f);
+```
+Shake the camera. Requires **SRUCamera::update** to be called every frame.
+
+### SRUCamera::snap
+```cpp
+void SRUCamera::snap();
+```
+Snap the camera to the current position, zoom and boundaries.
+
+### SRUCamera::moveAround
+```cpp
+void SRUCamera::moveAround(int up, int down, int left, int right, float speed, float dt);
+```
+Use the passed keys to move the camera around. Moves the same distance no matter the zoom.
+
+### SRUCamera::zoomInOut
+```cpp
+void SRUCamera::zoomInOut(float delta, float speed, float dt);
+```
+Zoom in and out based on delta. Usually, you'll want to pass the return of **GetMouseWheelMove()**.
 
 # constants.hpp
 Responsible for providing common constants.
