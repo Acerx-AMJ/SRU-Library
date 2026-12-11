@@ -552,7 +552,6 @@ This file would return two headers - audio and display - with their correspondin
 int getIntValue(const std::string &value, bool *ok = nullptr);
 float getFloatValue(const std::string &value, bool *ok = nullptr);
 bool getBoolValue(const std::string &value, bool *ok = nullptr);
-std::string getStringValue(const std::string &value, bool *ok = nullptr);
 Vector2 getV2Value(const std::string &value, char delimiter = ',', bool *ok = nullptr);
 Vector3 getV3Value(const std::string &value, char delimiter = ',', bool *ok = nullptr);
 Vector4 getV4Value(const std::string &value, char delimiter = ',', bool *ok = nullptr);
@@ -560,10 +559,9 @@ Color getColorValue(const std::string &value, char delimiter = ',', bool *ok = n
 std::vector<int> getIntArrayValue(const std::string &value, char delimiter = ',', bool *ok = nullptr);
 std::vector<float> getFloatArrayValue(const std::string &value, char delimiter = ',', bool *ok = nullptr);
 std::vector<char> getBoolArrayValue(const std::string &value, char delimiter = ',', bool *ok = nullptr);
-std::vector<std::string> getArrayValue(const std::string &value, char delimiter = ',', bool *ok = nullptr);
 std::vector<Line> getDictionaryValue(const std::string &value, char delimiter = ',', char keyValueDelimiter = '=', bool *ok = nullptr);
 ```
-Converts string to specified value. Returns 0/BLACK/empty on fail. Optionally sets **ok** based on success of the conversion. **getIntArrayValue**, **getFloatArrayValue**, **getBoolArrayValue** and **getArrayValue** return values separated by commas. **getDictionaryValue** returns key, value pairs separated by commas.
+Converts string to specified value. Returns 0/BLACK/empty on fail. Optionally sets **ok** based on success of the conversion. **getIntArrayValue**, **getFloatArrayValue** and **getBoolArrayValue** return values separated by commas. **getDictionaryValue** returns key, value pairs separated by commas.
 
 # particles.hpp
 Responsible for providing a particle manager.

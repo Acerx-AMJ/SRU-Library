@@ -379,7 +379,6 @@ int getIntValue(const std::string &value, bool *ok) {
       return std::stoi(value);
    } catch (...) {
       if (ok) *ok = false;
-      SRULibWarning("srulib::getIntValue: Expected integer, got '%s' instead. Returning default - %d.\n", value.c_str(), 0);
       return 0;
    }
 }
@@ -390,31 +389,28 @@ float getFloatValue(const std::string &value, bool *ok) {
       return std::stof(value);
    } catch (...) {
       if (ok) *ok = false;
-      SRULibWarning("srulib::getFloatValue: Expected float, got '%s' instead. Returning default - %f.\n", value.c_str(), 0.0f);
       return 0.0f;
    }
 }
 
 bool getBoolValue(const std::string &value, bool *ok) {
-   if (value != "true" && value != "false") {
-      if (ok) *ok = false;
-      SRULibWarning("srulib::getBoolValue: Expected true/false, got '%s' instead. Returning default - %s.\n", value.c_str(), "false");
+   if (value == "true" || value == "1") {
+      if (ok) *ok = true;
+      return true;
+   }
+
+   if (value == "false" || value == "0") {
+      if (ok) *ok = true;
       return false;
    }
-   if (ok) *ok = true;
-   return value == "true";
-}
-
-std::string getStringValue(const std::string &value, bool *ok) {
-   if (ok) *ok = true;
-   return value;
+   if (ok) *ok = false;
+   return false;
 }
 
 Vector2 getV2Value(const std::string &value, char delimiter, bool *ok) {
-   std::vector<std::string> values = getArrayValue(value, delimiter);
+   std::vector<std::string> values = clean(split(value, delimiter));
    if (values.size() != 2) {
       if (ok) *ok = false;
-      SRULibWarning("srulib::getV2Value: Expected Vector2 {float,float}, got '%s' instead. Returning default - {%f, %f}.\n", value.c_str(), 0.0f, 0.0f);
       return V2();
    }
    bool ok1, ok2;
@@ -424,10 +420,9 @@ Vector2 getV2Value(const std::string &value, char delimiter, bool *ok) {
 }
 
 Vector3 getV3Value(const std::string &value, char delimiter, bool *ok) {
-   std::vector<std::string> values = getArrayValue(value, delimiter);
+   std::vector<std::string> values = clean(split(value, delimiter));
    if (values.size() != 3) {
       if (ok) *ok = false;
-      SRULibWarning("srulib::getV3Value: Expected Vector3 {float,float,float}, got '%s' instead. Returning default - {%f, %f, %f}.\n", value.c_str(), 0.0f, 0.0f, 0.0f);
       return V3();
    }
    bool ok1, ok2, ok3;
@@ -437,10 +432,9 @@ Vector3 getV3Value(const std::string &value, char delimiter, bool *ok) {
 }
 
 Vector4 getV4Value(const std::string &value, char delimiter, bool *ok) {
-   std::vector<std::string> values = getArrayValue(value, delimiter);
+   std::vector<std::string> values = clean(split(value, delimiter));
    if (values.size() != 4) {
       if (ok) *ok = false;
-      SRULibWarning("srulib::getV4Value: Expected Vector4 {float,float,float,float}, got '%s' instead. Returning default - {%f, %f, %f, %f}.\n", value.c_str(), 0.0f, 0.0f, 0.0f, 0.0f);
       return V4();
    }
    bool ok1, ok2, ok3, ok4;
@@ -450,10 +444,9 @@ Vector4 getV4Value(const std::string &value, char delimiter, bool *ok) {
 }
 
 Color getColorValue(const std::string &value, char delimiter, bool *ok) {
-   std::vector<std::string> values = getArrayValue(value, delimiter);
+   std::vector<std::string> values = clean(split(value, delimiter));
    if (values.size() != 4 && values.size() != 3) {
       if (ok) *ok = false;
-      SRULibWarning("srulib::getColorValue: Expected Color {float,float,float,float?}, got '%s' instead. Returning default - {%f, %f, %f, %f}.\n", value.c_str(), 0.0f, 0.0f, 0.0f, 1.0f);
       return BLACK;
    }
    bool ok1, ok2, ok3, ok4 = true; // intended
@@ -463,7 +456,7 @@ Color getColorValue(const std::string &value, char delimiter, bool *ok) {
 }
 
 std::vector<int> getIntArrayValue(const std::string &value, char delimiter, bool *ok) {
-   std::vector<std::string> values = getArrayValue(value, delimiter);
+   std::vector<std::string> values = clean(split(value, delimiter));
    std::vector<int> intArray;
    intArray.reserve(values.size());
 
@@ -477,7 +470,7 @@ std::vector<int> getIntArrayValue(const std::string &value, char delimiter, bool
 }
 
 std::vector<float> getFloatArrayValue(const std::string &value, char delimiter, bool *ok) {
-   std::vector<std::string> values = getArrayValue(value, delimiter);
+   std::vector<std::string> values = clean(split(value, delimiter));
    std::vector<float> floatArray;
    floatArray.reserve(values.size());
 
@@ -491,7 +484,7 @@ std::vector<float> getFloatArrayValue(const std::string &value, char delimiter, 
 }
 
 std::vector<char> getBoolArrayValue(const std::string &value, char delimiter, bool *ok) {
-   std::vector<std::string> values = getArrayValue(value, delimiter);
+   std::vector<std::string> values = clean(split(value, delimiter));
    std::vector<char> boolArray;
    boolArray.reserve(values.size());
 
@@ -504,13 +497,8 @@ std::vector<char> getBoolArrayValue(const std::string &value, char delimiter, bo
    return boolArray;
 }
 
-std::vector<std::string> getArrayValue(const std::string &value, char delimiter, bool *ok) {
-   if (ok) *ok = true;
-   return clean(split(value, delimiter));
-}
-
 std::vector<Line> getDictionaryValue(const std::string &value, char delimiter, char keyValueDelimiter, bool *ok) {
-   std::vector<std::string> values = getArrayValue(value, delimiter);
+   std::vector<std::string> values = clean(split(value, delimiter));
    std::vector<Line> lines;
    lines.reserve(values.size());
 

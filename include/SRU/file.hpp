@@ -61,7 +61,6 @@ std::vector<Header> getHeadersFromConfig(const std::string &path, const std::str
 int getIntValue(const std::string &value, bool *ok = nullptr);
 float getFloatValue(const std::string &value, bool *ok = nullptr);
 bool getBoolValue(const std::string &value, bool *ok = nullptr);
-std::string getStringValue(const std::string &value, bool *ok = nullptr);
 Vector2 getV2Value(const std::string &value, char delimiter = ',', bool *ok = nullptr);
 Vector3 getV3Value(const std::string &value, char delimiter = ',', bool *ok = nullptr);
 Vector4 getV4Value(const std::string &value, char delimiter = ',', bool *ok = nullptr);
@@ -69,5 +68,4 @@ Color getColorValue(const std::string &value, char delimiter = ',', bool *ok = n
 std::vector<int> getIntArrayValue(const std::string &value, char delimiter = ',', bool *ok = nullptr);
 std::vector<float> getFloatArrayValue(const std::string &value, char delimiter = ',', bool *ok = nullptr);
 std::vector<char> getBoolArrayValue(const std::string &value, char delimiter = ',', bool *ok = nullptr);
-std::vector<std::string> getArrayValue(const std::string &value, char delimiter = ',', bool *ok = nullptr);
 std::vector<Line> getDictionaryValue(const std::string &value, char delimiter = ',', char keyValueDelimiter = '=', bool *ok = nullptr);
