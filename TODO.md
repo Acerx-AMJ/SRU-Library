@@ -5,3 +5,4 @@ input manager
 collisions
 examples
 documentation usage, document errors?
+add comments in headers for quickly finding things

@@ -119,6 +119,16 @@ struct Noise {
       for (int i = 0; i < 256; ++i) p[i + 256] = p[i];
    }
 
+   // Helpers
+
+   static constexpr float contrast(float v, float k) {
+      return std::clamp((v - 0.5f) * k + 0.5f, 0.0f, 1.0f);
+   }
+
+   static constexpr float sharpen(float v) {
+      return fade(v);
+   }
+
    // Noise
 
    float noise(float freq, float x) const {

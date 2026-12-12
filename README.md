@@ -703,7 +703,7 @@ void spawnParticles(ParticleCluster &cluster, size_t count = 0, Texture *texture
 Spawn particles. If different count, texture or position is supplied then that is used instead of the value from particle config.
 
 # random.hpp
-Responsible for providing easy to use random functions for integers, real numbers and vectors.
+Responsible for providing easy to use random functions for integers, real numbers and vectors. And quick and easy way to generate perlin noise.
 
 ### getRNG
 ```cpp
@@ -769,6 +769,109 @@ template<class T>
 inline auto &randomElement(T &range);
 ```
 Returns a random element from a container. The container must implement **size()** and **operator[size_t]** functions, like **std::vector** does. Calling this on an empty container will throw.
+
+### Noise
+```cpp
+
+struct Noise {
+   uint8_t p[512];
+
+   Noise();
+   explicit Noise(unsigned long seed);
+
+   void reseed();
+   void reseed(unsigned long seed);
+
+   static constexpr float contrast(float v, float k);
+   static constexpr float sharpen(float v);
+
+   float noise(float freq, float x) const;
+   float noise(float freq, float x, float y) const;
+	float noise(float freq, float x, float y, float z) const;
+
+   float fbmPro(int octaves, float freq, float lac, float pers, float x) const;
+   float fbmPro(int octaves, float freq, float lac, float pers, float x, float y) const;
+   float fbmPro(int octaves, float freq, float lac, float pers, float x, float y, float z) const;
+   float fbm(int octaves, float freq, float x) const;
+   float fbm(int octaves, float freq, float x, float y) const;
+   float fbm(int octaves, float freq, float x, float y, float z) const;
+
+   float ridgedPro(int octaves, float freq, float lac, float pers, float x) const;
+   float ridgedPro(int octaves, float freq, float lac, float pers, float x, float y) const;
+   float ridgedPro(int octaves, float freq, float lac, float pers, float x, float y, float z) const;
+   float ridged(int octaves, float freq, float x) const;
+   float ridged(int octaves, float freq, float x, float y) const;
+   float ridged(int octaves, float freq, float x, float y, float z) const;
+}
+```
+Responsible for providing quick and easy perlin noise. Supports regular noise, fractal brownian motion and ridged multifractal noise.
+
+### Noise Constructors
+```cpp
+Noise::Noise();
+Noise::Noise(unsigned long seed);
+```
+Seeds the noise with the seed or the result of [getRNG()](#getrng) if no seed is passed.
+
+### Noise::reseed
+```cpp
+void Noise::reseed();
+void Noise::reseed(unsigned long seed);
+```
+Reseed the noise with the seed or the result of [getRNG()](#getrng) if no seed is passed.
+
+### Noise::contrast
+```cpp
+static constexpr float Noise::contrast(float v, float k);
+```
+Apply contrast to the noise. **v** - noise, **k** - coefficient. A good range for **k** is between 1.5 and 2.0.
+
+### Noise::sharpen
+```cpp
+static constexpr float Noise::sharpen(float v);
+```
+Sharpen the noise. **v** - noise.
+
+### Noise::noise
+
+```cpp
+float Noise::noise(float freq, float x) const;
+float Noise::noise(float freq, float x, float y) const;
+float Noise::noise(float freq, float x, float y, float z) const;
+```
+
+<img src="assets/noise.png" width=192>
+
+Generate regular noise. **freq** is the number that all components are multiplied by. The smaller the frequency, the smaller the noise will appear to be. A good first value is 0.01.
+
+
+### Noise::fbm
+```cpp
+float Noise::fbmPro(int octaves, float freq, float lac, float pers, float x) const;
+float Noise::fbmPro(int octaves, float freq, float lac, float pers, float x, float y) const;
+float Noise::fbmPro(int octaves, float freq, float lac, float pers, float x, float y, float z) const;
+float Noise::fbm(int octaves, float freq, float x) const;
+float Noise::fbm(int octaves, float freq, float x, float y) const;
+float Noise::fbm(int octaves, float freq, float x, float y, float z) const;
+```
+
+<img src="assets/fbm.png" width=192>
+
+Generate fractal brownian motion noise. **octaves** defines how detailed the noise should be and **freq** is the number that all components are multiplied by. The smaller the frequency, the smaller the noise will appear to be. The bigger the octave, the more detailed the noise will be. Good first values are 4 for octaves and 0.01 for frequency. **fbmPro** variants take in **lac** and **pers**. Higher lacunarity spread detail further apart and lower persistence make output smoother.
+
+### Noise::ridged
+```cpp
+float Noise::ridgedPro(int octaves, float freq, float lac, float pers, float x) const;
+float Noise::ridgedPro(int octaves, float freq, float lac, float pers, float x, float y) const;
+float Noise::ridgedPro(int octaves, float freq, float lac, float pers, float x, float y, float z) const;
+float Noise::ridged(int octaves, float freq, float x) const;
+float Noise::ridged(int octaves, float freq, float x, float y) const;
+float Noise::ridged(int octaves, float freq, float x, float y, float z) const;
+```
+
+<img src="assets/ridged.png" width=192>
+
+Generate ridged multifractal noise. **octaves** defines how detailed the noise should be and **freq** is the number that all components are multiplied by. The smaller the frequency, the smaller the noise will appear to be. The bigger the octave, the more detailed the noise will be. Good first values are 4 for octaves and 0.01 for frequency. **ridgedPro** variants take in **lac** and **pers**. Higher lacunarity spread detail further apart and lower persistence make output smoother.
 
 # render.hpp
 Responsible for providing screen, size and position math utilities as well as drawing utilities.
