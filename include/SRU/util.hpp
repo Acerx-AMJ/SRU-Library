@@ -252,7 +252,9 @@ constexpr inline Color RGBAF(float r, float g, float b, float a) {
    return {static_cast<unsigned char>(r * 255.0f), static_cast<unsigned char>(g * 255.0f), static_cast<unsigned char>(b * 255.0f), static_cast<unsigned char>(a * 255.0f)};
 }
 
-// String must be in one of the formats: #rgb, #rgba, #rrggbb or #rrggbbaa, where symbols are 0-9, a-f or A-F.
+// String must be in one of the formats: #rgb, #rgba, #rrggbb or #rrggbbaa,
+// where symbols are 0-9, a-f or A-F. It's recommended to save colors as
+// constexpr color constants to avoid recalculating all of this.
 constexpr inline Color HEX(const char *hex) {
    size_t len = 0;
    while (hex[len] != '\0') len += 1;

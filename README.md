@@ -24,7 +24,7 @@ SRU-Lib is a simple C++ utility library designed for use with Raylib to reduce r
 ## Usage
 SRU-Lib can be used together with CMake's FetchContent module. It uses Raylib as a dependency that the user must also include themselves. Here's a full CMake example:
 ```cmake
-cmake_minimum_required(VERSION 3.15)
+cmake_minimum_required(VERSION 3.24)
 project(srulib-test) # name of your project
 
 set(CMAKE_CXX_STANDARD 17) # at least C++17 for SRU-Lib
@@ -35,6 +35,7 @@ FetchContent_Declare(raylib
    GIT_REPOSITORY https://github.com/raysan5/raylib.git
    GIT_TAG 5.5 # or another version
    GIT_SHALLOW TRUE
+   FIND_PACKAGE_ARGS
 )
 FetchContent_MakeAvailable(raylib)
 
@@ -42,6 +43,7 @@ FetchContent_Declare(srulib
    GIT_REPOSITORY https://github.com/Acerx-AMJ/SRU-Library.git
    GIT_TAG main
    GIT_SHALLOW TRUE
+   FIND_PACKAGE_ARGS
 )
 FetchContent_MakeAvailable(srulib)
 

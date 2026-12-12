@@ -17,6 +17,7 @@ inline void seedRandomFromTime() {
    getRNG().seed(std::random_device{}());
 }
 
+// Returns random index in range [0; size). Throws if size is 0.
 inline size_t randomIndex(size_t size) {
    if (size == 0) {
       SRULibError("srulib::randomIndex: Cannot get random index from size %zu.\n", size);
@@ -25,6 +26,7 @@ inline size_t randomIndex(size_t size) {
    return std::uniform_int_distribution<size_t>{0, size-1}(getRNG());
 }
 
+// Returns a random integer in range [min; max].
 inline int randomInt(int min, int max) {
    if (min > max) {
       SRULibError("srulib::randomInt: Min cannot be larger than Max. %d <= %d failed.\n", min, max);
@@ -33,6 +35,7 @@ inline int randomInt(int min, int max) {
    return std::uniform_int_distribution<int>{min, max}(getRNG());
 }
 
+// Returns a random float in range [min; max].
 inline float randomFloat(float min, float max) {
    if (min > max) {
       SRULibError("srulib::randomFloat: Min cannot be larger than Max. %f <= %f failed.\n", min, max);
@@ -41,10 +44,14 @@ inline float randomFloat(float min, float max) {
    return std::uniform_real_distribution<float>{min, max}(getRNG());
 }
 
+// Returns true roughly with the probability of percent. Expects percent
+// to be in range [0; 100].
 inline bool chance(int percent) {
    return randomInt(0, 99) < percent;
 }
 
+// Returns true roughly with the probability of percent. Expects percent
+// to be in range [0; 1].
 inline bool chancePrecise(float percent) {
    return randomFloat(0.0f, 1.0f) < percent;
 }
@@ -88,6 +95,9 @@ inline Vector4 randomV4Value(float min, float max) {
    return {value, value, value, value};
 }
 
+// Returns a random element from a container. The container must implement
+// size() and operator[size_t] functions, like std::vector. Calling this
+// on an empty container will throw an error.
 template<class T>
 inline auto &randomElement(T &range) {
    return range[randomIndex(range.size())];
@@ -129,8 +139,9 @@ struct Noise {
       return fade(v);
    }
 
-   // Noise
-
+   // Regular noise. Frequency is the number that all components get
+   // multiplied by. The smaller the frequency, the smaller the noise will
+   // appear to be. A good value to try is 0.01
    float noise(float freq, float x) const {
       x *= freq;
       float x0 = std::floor(x), fx = x - x0;
@@ -167,8 +178,12 @@ struct Noise {
       return std::clamp(lerp(lerp(x0, x1, v), lerp(x2, x3, v), w) * 0.5f + 0.5f, 0.0f, 1.0f);
 	}
 
-   // Fractal brownian motion
-
+   // Generate fractal brownian motion noise. Octaves define how detailed
+   // noise is at the cost of CPU time, a good value is 4. Frequency is the
+   // number that all components get multiplied by. The smaller the frequency,
+   // the smaller the noise will appear to be. A good value is 0.01. Pro
+   // versions take in lacunarity and persistence. Higher lacunarity spreads
+   // detail further apart and lower persistence makes output smoother.
    float fbmPro(int octaves, float freq, float lac, float pers, float x) const {
       return accumulate(octaves, freq, lac, pers, [&](float f) { return noise(f, x); });
    }
@@ -185,8 +200,12 @@ struct Noise {
    float fbm(int octaves, float freq, float x, float y) const { return fbmPro(octaves, freq, 2.0f, 0.5f, x, y); }
    float fbm(int octaves, float freq, float x, float y, float z) const { return fbmPro(octaves, freq, 2.0f, 0.5f, x, y, z); }
 
-   // Ridged multifractal
-
+   // Generate ridged multifractal noise. Octaves define how detailed
+   // noise is at the cost of CPU time, a good value is 4. Frequency is the
+   // number that all components get multiplied by. The smaller the frequency,
+   // the smaller the noise will appear to be. A good value is 0.01. Pro
+   // versions take in lacunarity and persistence. Higher lacunarity spreads
+   // detail further apart and lower persistence makes output smoother.
    float ridgedPro(int octaves, float freq, float lac, float pers, float x) const {
       return accumulate(octaves, freq, lac, pers, [&](float f) { return ridge(noise(f, x)); });
    }

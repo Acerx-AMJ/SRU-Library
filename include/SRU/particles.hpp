@@ -32,7 +32,7 @@ struct ParticleConfig {
    Texture2D *texture = nullptr;
    Particle minimum, maximum;
    size_t count = 0;
-   bool cubic = false;
+   bool cubic = false; // whether particles have equal width and height
 };
 
 struct ParticleCluster {

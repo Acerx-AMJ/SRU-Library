@@ -24,7 +24,9 @@ struct Header {
    std::vector<Line> lines;
 };
 
-// File getter functions
+// File getter functions. getKeyValuePair/VectorFromFile lines are expected
+// to be in format KEY=VALUE. Unless read type is set to FILE_RAW, empty keys
+// will be ignored. Values can be empty.
 std::vector<std::string> getLinesFromFile(const std::string &path, int type = FILE_TRIMMED, const std::string &comment = "");
 std::string getRandomLineFromFile(const std::string &path, int type = FILE_TRIMMED, const std::string &comment = "");
 std::unordered_map<std::string, std::string> getKeyValuePairFromFile(const std::string &path, const std::string &delimiter = "=", int type = FILE_TRIMMED, const std::string &comment = "");
@@ -55,9 +57,21 @@ bool pathExists(const std::string &path);
 bool fileExists(const std::string &path);
 bool directoryExists(const std::string &path);
 
-// Utility parser
+// Utility parser. Returns headers with their following config based on
+// the following syntax:
+// # Comments and empty lines are ignored
+// [audio]
+// sfx_volume=1
+// music_volume=1
+//
+// [display]
+// fullscreen=true
+// This would return two headers - audio and display - with their
+// corresponding key value pairs. Extract using getValue functions.
 std::vector<Header> getHeadersFromConfig(const std::string &path, const std::string &comment = "#", const std::string &headerStart = "[", const std::string &headerEnd = "]", char delimiter = '=');
 
+// Returns 0/BLACK/empty on fail. Optionally sets ok based on success
+// of the conversion.
 int getIntValue(const std::string &value, bool *ok = nullptr);
 float getFloatValue(const std::string &value, bool *ok = nullptr);
 bool getBoolValue(const std::string &value, bool *ok = nullptr);

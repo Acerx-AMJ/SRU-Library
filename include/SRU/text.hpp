@@ -8,6 +8,8 @@ std::string wrap(const std::string &string, Font font, float maxWidth, float fon
 std::string truncate(const std::string &string, Font font, float maxWidth, float fontSize);
 std::string fitInside(const std::string &string, Font font, Vector2 maxSize, float fontSize);
 std::vector<std::string> divideText(const std::string &string, Font font, float maxWidth, float fontSize);
+
+// Convert the number to a roman numeral. Highest numeral is M - 1000.
 std::string toRomanNumeral(size_t number);
 
 std::string toUpper(const std::string &string);
@@ -18,6 +20,9 @@ std::string trim(const std::string &string);
 std::string trimLeft(const std::string &string);
 std::string trimRight(const std::string &string);
 
+// Split string into pieces based on the delimiter. Output will start or
+// end with an empty string if the string respectively starts or ends with
+// the delimiter except for splitOnWhiteSpace.
 std::vector<std::string> split(const std::string &string, char delimiter);
 std::vector<std::string> split(const std::string &string, const std::string &delimiter);
 std::vector<std::string> splitOnWhiteSpace(const std::string &string);
