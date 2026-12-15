@@ -593,6 +593,18 @@ enum MouseState: char {
 ```
 Responsible for providing mouse state flags.
 
+### Keybind
+```cpp
+struct Keybind {
+   bool meta = false;
+   bool alt = false;
+   bool ctrl = false;
+   bool shift = false;
+   int key = 0;
+};
+```
+Keybind struct.
+
 ### updateInput
 ```cpp
 void updateInput();
@@ -626,6 +638,15 @@ bool isKeyRepeated(int key);
 ```
 Check whether key is down/pressed/released/repeated respectively. Always returns false if input is blocked. A single input can only be checked once in a frame, returning false in the following checks.
 
+### isKeybind Getters
+```cpp
+bool isKeybindDown(Keybind keybind);
+bool isKeybindPressed(Keybind keybind);
+bool isKeybindReleased(Keybind keybind);
+bool isKeybindRepeated(Keybind keybind);
+```
+Check whether the keybind is down/pressed/released/repeated respectively. Always returns false if input is blocked. A single input can only be checked once in a frame, returning false in the following checks.
+
 ### isMouse Getters
 ```cpp
 bool isMouseDown(int button);
@@ -642,6 +663,9 @@ Check whether mouse is down/pressed/released respectively. A single click can on
 
 ### handle...WithSound
 ```cpp
+bool handleKeybindPressWithSound(Keybind keybind, const std::string &sound);
+bool handleKeybindReleaseWithSound(Keybind keybind, const std::string &sound);
+bool handleKeybindRepeatWithSound(Keybind keybind, const std::string &sound);
 bool handleKeyPressWithSound(int key, const std::string &sound);
 bool handleKeyReleaseWithSound(int key, const std::string &sound);
 bool handleKeyRepeatWithSound(int key, const std::string &sound);

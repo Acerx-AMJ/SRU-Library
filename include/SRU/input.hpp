@@ -16,6 +16,14 @@ enum MouseState: char {
    MOUSESTATE_RELEASED = 4,
 };
 
+struct Keybind {
+   bool meta = false;
+   bool alt = false;
+   bool ctrl = false;
+   bool shift = false;
+   int key = 0;
+};
+
 void updateInput();
 
 void blockInput();
@@ -33,6 +41,11 @@ bool isKeyPressed(int key);
 bool isKeyReleased(int key);
 bool isKeyRepeated(int key);
 
+bool isKeybindDown(Keybind keybind);
+bool isKeybindPressed(Keybind keybind);
+bool isKeybindReleased(Keybind keybind);
+bool isKeybindRepeated(Keybind keybind);
+
 bool isMouseDown(int button);
 bool isMousePressed(int button);
 bool isMouseReleased(int button);
@@ -43,6 +56,9 @@ bool isMouseDownOutsideUI(int button);
 bool isMousePressedOutsideUI(int button);
 bool isMouseReleasedOutsideUI(int button);
 
+bool handleKeybindPressWithSound(Keybind keybind, const std::string &sound);
+bool handleKeybindReleaseWithSound(Keybind keybind, const std::string &sound);
+bool handleKeybindRepeatWithSound(Keybind keybind, const std::string &sound);
 bool handleKeyPressWithSound(int key, const std::string &sound);
 bool handleKeyReleaseWithSound(int key, const std::string &sound);
 bool handleKeyRepeatWithSound(int key, const std::string &sound);

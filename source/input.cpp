@@ -13,9 +13,19 @@ static inline MouseState mouseState[mouseStateCount];
 static inline bool mouseOnUI = false;
 static inline bool shouldBlockInput = false;
 
+static inline bool isMetaDown = false;
+static inline bool isAltDown = false;
+static inline bool isCtrlDown = false;
+static inline bool isShiftDown = false;
+
 // Update input
 
 void updateInput() {
+   isMetaDown = (IsKeyDown(KEY_LEFT_SUPER) || IsKeyDown(KEY_RIGHT_SUPER));
+   isAltDown = (IsKeyDown(KEY_LEFT_ALT) || IsKeyDown(KEY_RIGHT_ALT));
+   isCtrlDown = (IsKeyDown(KEY_LEFT_CONTROL) || IsKeyDown(KEY_RIGHT_CONTROL));
+   isShiftDown = (IsKeyDown(KEY_LEFT_SHIFT) || IsKeyDown(KEY_RIGHT_SHIFT));
+
    mouseOnUI = false;
    std::fill(keyState, keyState + keyStateCount, KEYSTATE_NONE);
    std::fill(mouseState, mouseState + mouseStateCount, MOUSESTATE_NONE);
@@ -82,6 +92,28 @@ bool isKeyRepeated(int key) {
    return (IsKeyPressed(key) && isKeyAState(key, KEYSTATE_PRESSED)) || (IsKeyPressedRepeat(key) && isKeyAState(key, KEYSTATE_REPEATED));
 }
 
+// Check keybinds
+
+bool keybindModifiersDown(Keybind keybind) {
+   return keybind.meta == isMetaDown && keybind.alt == isAltDown && keybind.ctrl == isCtrlDown && keybind.shift == isShiftDown;
+}
+
+bool isKeybindDown(Keybind keybind) {
+   return keybindModifiersDown(keybind) && isKeyDown(keybind.key);
+}
+
+bool isKeybindPressed(Keybind keybind) {
+   return keybindModifiersDown(keybind) && isKeyPressed(keybind.key);
+}
+
+bool isKeybindReleased(Keybind keybind) {
+   return keybindModifiersDown(keybind) && isKeyReleased(keybind.key);
+}
+
+bool isKeybindRepeated(Keybind keybind) {
+   return keybindModifiersDown(keybind) && isKeyRepeated(keybind.key);
+}
+
 // Check mouse state
 
 bool isMouseAState(int button, MouseState state) {
@@ -127,6 +159,24 @@ bool isMouseReleasedOutsideUI(int button) {
 }
 
 // Input checks with sounds
+
+bool handleKeybindPressWithSound(Keybind keybind, const std::string &sound) {
+   bool isPressed = isKeybindPressed(keybind);
+   if (isPressed) playSound(sound);
+   return isPressed;
+}
+
+bool handleKeybindReleaseWithSound(Keybind keybind, const std::string &sound) {
+   bool isReleased = isKeybindReleased(keybind);
+   if (isReleased) playSound(sound);
+   return isReleased;
+}
+
+bool handleKeybindRepeatWithSound(Keybind keybind, const std::string &sound) {
+   bool isRepeated = isKeybindRepeated(keybind);
+   if (isRepeated) playSound(sound);
+   return isRepeated;
+}
 
 bool handleKeyPressWithSound(int key, const std::string &sound) {
    bool isPressed = isKeyPressed(key);
