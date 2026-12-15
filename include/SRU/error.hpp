@@ -1,7 +1,7 @@
 #pragma once
 
 typedef void(*SRULibCallback)(const char *msg);
-enum SRULibLogLevel {
+enum SRULibLogLevel: char {
    SRULIB_LOG_LEVEL_ALL, SRULIB_LOG_LEVEL_ERROR, SRULIB_LOG_LEVEL_NONE
 };
 

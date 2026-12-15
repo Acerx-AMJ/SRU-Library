@@ -184,26 +184,33 @@ void loadSounds(const std::string &path) {
 }
 
 void loadAssets(const std::string &path) {
-   enum class FileType: char { texture, font, shader, model, sound };
+   enum FileType: char {
+      FILETYPE_TEXTURE,
+      FILETYPE_FONT,
+      FILETYPE_SHADER,
+      FILETYPE_MODEL,
+      FILETYPE_SOUND
+   };
+
    static std::unordered_map<std::string, FileType> fileTypeExtensions {{
       // Supported textures by Raylib
-      {".png", FileType::texture}, {".bmp", FileType::texture}, {".tga", FileType::texture}, {".jpg", FileType::texture},
-      {".jpeg", FileType::texture}, {".gif", FileType::texture}, {".qoi", FileType::texture}, {".psd", FileType::texture},
-      {".dds", FileType::texture}, {".hdr", FileType::texture}, {".ktx", FileType::texture}, {".astc", FileType::texture},
-      {".pkm", FileType::texture}, {".pvr", FileType::texture},
+      {".png", FILETYPE_TEXTURE}, {".bmp", FILETYPE_TEXTURE}, {".tga", FILETYPE_TEXTURE}, {".jpg", FILETYPE_TEXTURE},
+      {".jpeg", FILETYPE_TEXTURE}, {".gif", FILETYPE_TEXTURE}, {".qoi", FILETYPE_TEXTURE}, {".psd", FILETYPE_TEXTURE},
+      {".dds", FILETYPE_TEXTURE}, {".hdr", FILETYPE_TEXTURE}, {".ktx", FILETYPE_TEXTURE}, {".astc", FILETYPE_TEXTURE},
+      {".pkm", FILETYPE_TEXTURE}, {".pvr", FILETYPE_TEXTURE},
 
       // Supported fonts by Raylib
-      {".fnt", FileType::font}, {".ttf", FileType::font}, {".otf", FileType::font},
+      {".fnt", FILETYPE_FONT}, {".ttf", FILETYPE_FONT}, {".otf", FILETYPE_FONT},
 
       // Shaders
-      {".fs", FileType::shader}, {".vs", FileType::shader},
+      {".fs", FILETYPE_SHADER}, {".vs", FILETYPE_SHADER},
 
       // Supported models by Raylib
-      {".obj", FileType::model}, {".iqm", FileType::model}, {".gltf", FileType::model}, {".vox", FileType::model}, {".m3d", FileType::model},
+      {".obj", FILETYPE_MODEL}, {".iqm", FILETYPE_MODEL}, {".gltf", FILETYPE_MODEL}, {".vox", FILETYPE_MODEL}, {".m3d", FILETYPE_MODEL},
 
       // Supported audio by Raylib
-      {".wav", FileType::sound}, {".ogg", FileType::sound}, {".mp3", FileType::sound}, {".flac", FileType::sound}, {".xm", FileType::sound},
-      {".mod", FileType::sound}, {".qoa", FileType::sound}
+      {".wav", FILETYPE_SOUND}, {".ogg", FILETYPE_SOUND}, {".mp3", FILETYPE_SOUND}, {".flac", FILETYPE_SOUND}, {".xm", FILETYPE_SOUND},
+      {".mod", FILETYPE_SOUND}, {".qoa", FILETYPE_SOUND}
    }};
 
    if (std::filesystem::exists(path) && !std::filesystem::is_directory(path)) {
@@ -221,13 +228,13 @@ void loadAssets(const std::string &path) {
          FileType type = it->second;
 
          switch (type) {
-         case FileType::texture:
+         case FILETYPE_TEXTURE:
             loadTexture(file.path().stem().string(), file.path().string());
             break;
-         case FileType::font:
+         case FILETYPE_FONT:
             loadFont(file.path().stem().string(), file.path().string());
             break;
-         case FileType::shader: {
+         case FILETYPE_SHADER: {
             std::string filename = file.path().stem().string();
 
             if (shaders.find(filename) != shaders.end()) {
@@ -243,10 +250,10 @@ void loadAssets(const std::string &path) {
             }
             break;
          }
-         case FileType::model:
+         case FILETYPE_MODEL:
             loadModel(file.path().stem().string(), file.path().string());
             break;
-         case FileType::sound: {
+         case FILETYPE_SOUND: {
             std::string stem = file.path().stem().string();
             if (!stem.empty() && isdigit(stem.back())) {
                stem = stem.substr(0, stem.find_last_not_of("1234567890") + 1);

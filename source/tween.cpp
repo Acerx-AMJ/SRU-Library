@@ -146,7 +146,7 @@ TweenID TweenID::parallel(Color *value, Color target, float time, Formula formul
 
 // create tweens
 TweenID createTween(int *value, int target, float time, Formula formula, TweenType type) {
-   Tween tween {formula, 0, 0, 0, 0, TweenValue::integer, type, false, false, false, true, false, 0.0f, time, 0.0f};
+   Tween tween {formula, 0, 0, 0, 0, TWEENVALUE_INTEGER, type, false, false, false, true, false, 0.0f, time, 0.0f};
    tween.ivalue = value;
    tween.istart = *value;
    tween.iend = target;
@@ -154,7 +154,7 @@ TweenID createTween(int *value, int target, float time, Formula formula, TweenTy
 }
 
 TweenID createTween(float *value, float target, float time, Formula formula, TweenType type) {
-   Tween tween {formula, 0, 0, 0, 0, TweenValue::floating, type, false, false, false, true, false, 0.0f, time, 0.0f};
+   Tween tween {formula, 0, 0, 0, 0, TWEENVALUE_FLOATING, type, false, false, false, true, false, 0.0f, time, 0.0f};
    tween.fvalue = value;
    tween.fstart = *value;
    tween.fend = target;
@@ -162,7 +162,7 @@ TweenID createTween(float *value, float target, float time, Formula formula, Twe
 }
 
 TweenID createTween(Vector2 *value, Vector2 target, float time, Formula formula, TweenType type) {
-   Tween tween {formula, 0, 0, 0, 0, TweenValue::v2, type, false, false, false, true, false, 0.0f, time, 0.0f};
+   Tween tween {formula, 0, 0, 0, 0, TWEENVALUE_V2, type, false, false, false, true, false, 0.0f, time, 0.0f};
    tween.v2value = value;
    tween.v2start = *value;
    tween.v2end = target;
@@ -170,7 +170,7 @@ TweenID createTween(Vector2 *value, Vector2 target, float time, Formula formula,
 }
 
 TweenID createTween(Vector3 *value, Vector3 target, float time, Formula formula, TweenType type) {
-   Tween tween {formula, 0, 0, 0, 0, TweenValue::v3, type, false, false, false, true, false, 0.0f, time, 0.0f};
+   Tween tween {formula, 0, 0, 0, 0, TWEENVALUE_V3, type, false, false, false, true, false, 0.0f, time, 0.0f};
    tween.v3value = value;
    tween.v3start = *value;
    tween.v3end = target;
@@ -178,7 +178,7 @@ TweenID createTween(Vector3 *value, Vector3 target, float time, Formula formula,
 }
 
 TweenID createTween(Vector4 *value, Vector4 target, float time, Formula formula, TweenType type) {
-   Tween tween {formula, 0, 0, 0, 0, TweenValue::v4, type, false, false, false, true, false, 0.0f, time, 0.0f};
+   Tween tween {formula, 0, 0, 0, 0, TWEENVALUE_V4, type, false, false, false, true, false, 0.0f, time, 0.0f};
    tween.v4value = value;
    tween.v4start = *value;
    tween.v4end = target;
@@ -186,7 +186,7 @@ TweenID createTween(Vector4 *value, Vector4 target, float time, Formula formula,
 }
 
 TweenID createTween(Rectangle *value, Rectangle target, float time, Formula formula, TweenType type) {
-   Tween tween {formula, 0, 0, 0, 0, TweenValue::r4, type, false, false, false, true, false, 0.0f, time, 0.0f};
+   Tween tween {formula, 0, 0, 0, 0, TWEENVALUE_R4, type, false, false, false, true, false, 0.0f, time, 0.0f};
    tween.r4value = value;
    tween.r4start = *value;
    tween.r4end = target;
@@ -194,7 +194,7 @@ TweenID createTween(Rectangle *value, Rectangle target, float time, Formula form
 }
 
 TweenID createTween(Color *value, Color target, float time, Formula formula, TweenType type) {
-   Tween tween {formula, 0, 0, 0, 0, TweenValue::color, type, false, false, false, true, false, 0.0f, time, 0.0f};
+   Tween tween {formula, 0, 0, 0, 0, TWEENVALUE_COLOR, type, false, false, false, true, false, 0.0f, time, 0.0f};
    tween.cvalue = value;
    tween.cstart = *value;
    tween.cend = target;
@@ -207,13 +207,13 @@ void updateTweenStartValues(TweenID ID) {
    Tween &tween = ID.tween();
 
    switch (tween.value) {
-   case TweenValue::integer:  tween.istart  = *tween.ivalue; break;
-   case TweenValue::floating: tween.fstart  = *tween.fvalue; break;
-   case TweenValue::v2:       tween.v2start = *tween.v2value; break;
-   case TweenValue::v3:       tween.v3start = *tween.v3value; break;
-   case TweenValue::v4:       tween.v4start = *tween.v4value; break;
-   case TweenValue::r4:       tween.r4start = *tween.r4value; break;
-   case TweenValue::color:    tween.cstart  = *tween.cvalue; break;
+   case TWEENVALUE_INTEGER:  tween.istart  = *tween.ivalue; break;
+   case TWEENVALUE_FLOATING: tween.fstart  = *tween.fvalue; break;
+   case TWEENVALUE_V2:       tween.v2start = *tween.v2value; break;
+   case TWEENVALUE_V3:       tween.v3start = *tween.v3value; break;
+   case TWEENVALUE_V4:       tween.v4start = *tween.v4value; break;
+   case TWEENVALUE_R4:       tween.r4start = *tween.r4value; break;
+   case TWEENVALUE_COLOR:    tween.cstart  = *tween.cvalue; break;
    default: break;
    }
 }
@@ -245,13 +245,13 @@ void updateTween(TweenID ID, float DT) {
 
    float t = tween.formula(tween.progress);
    switch (tween.value) {
-   case TweenValue::integer:  *tween.ivalue = Lerp(tween.istart, tween.iend, t); break;
-   case TweenValue::floating: *tween.fvalue = Lerp(tween.fstart, tween.fend, t); break;
-   case TweenValue::v2:       *tween.v2value = Vector2Lerp(tween.v2start, tween.v2end, t); break;
-   case TweenValue::v3:       *tween.v3value = Vector3Lerp(tween.v3start, tween.v3end, t); break;
-   case TweenValue::v4:       *tween.v4value = Vector4Lerp(tween.v4start, tween.v4end, t); break;
-   case TweenValue::r4:       *tween.r4value = R4Lerp(tween.r4start, tween.r4end, t); break;
-   case TweenValue::color:    *tween.cvalue = ColorLerp(tween.cstart, tween.cend, t); break;
+   case TWEENVALUE_INTEGER:  *tween.ivalue = Lerp(tween.istart, tween.iend, t); break;
+   case TWEENVALUE_FLOATING: *tween.fvalue = Lerp(tween.fstart, tween.fend, t); break;
+   case TWEENVALUE_V2:       *tween.v2value = Vector2Lerp(tween.v2start, tween.v2end, t); break;
+   case TWEENVALUE_V3:       *tween.v3value = Vector3Lerp(tween.v3start, tween.v3end, t); break;
+   case TWEENVALUE_V4:       *tween.v4value = Vector4Lerp(tween.v4start, tween.v4end, t); break;
+   case TWEENVALUE_R4:       *tween.r4value = R4Lerp(tween.r4start, tween.r4end, t); break;
+   case TWEENVALUE_COLOR:    *tween.cvalue = ColorLerp(tween.cstart, tween.cend, t); break;
    default: break;
    }
 
@@ -306,13 +306,13 @@ void reverseTween(TweenID ID) {
    }
 
    switch (tween.value) {
-   case TweenValue::integer:  std::swap(tween.istart, tween.iend); break;
-   case TweenValue::floating: std::swap(tween.fstart, tween.fend); break;
-   case TweenValue::v2:       std::swap(tween.v2start, tween.v2end); break;
-   case TweenValue::v3:       std::swap(tween.v3start, tween.v3end); break;
-   case TweenValue::v4:       std::swap(tween.v4start, tween.v4end); break;
-   case TweenValue::r4:       std::swap(tween.r4start, tween.r4end); break;
-   case TweenValue::color:    std::swap(tween.cstart, tween.cend); break;
+   case TWEENVALUE_INTEGER:  std::swap(tween.istart, tween.iend); break;
+   case TWEENVALUE_FLOATING: std::swap(tween.fstart, tween.fend); break;
+   case TWEENVALUE_V2:       std::swap(tween.v2start, tween.v2end); break;
+   case TWEENVALUE_V3:       std::swap(tween.v3start, tween.v3end); break;
+   case TWEENVALUE_V4:       std::swap(tween.v4start, tween.v4end); break;
+   case TWEENVALUE_R4:       std::swap(tween.r4start, tween.r4end); break;
+   case TWEENVALUE_COLOR:    std::swap(tween.cstart, tween.cend); break;
    default: break;
    }
 }
@@ -408,15 +408,15 @@ void updateTweens(float DT) {
       if (!tween.id.isValid() || tween.stopped || tween.killed || tween.root.isValid()) continue;
       updateTween(tween.id, DT);
 
-      if (tween.type == TweenType::automatic && tween.id.isFinished()) {
+      if (tween.type == TWEENTYPE_AUTO && tween.id.isFinished()) {
          tween.id.kill();         
       }
 
-      if (tween.type == TweenType::loop && tween.id.isFinished()) {
+      if (tween.type == TWEENTYPE_LOOP && tween.id.isFinished()) {
          tween.id.restart();
       }
 
-      if (tween.type == TweenType::pingpong && tween.id.isFinished()) {
+      if (tween.type == TWEENTYPE_PINGPONG && tween.id.isFinished()) {
          tween.id.reverse();
       }
    }

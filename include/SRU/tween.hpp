@@ -160,12 +160,23 @@ constexpr inline float bounceInOut(float t) {
 
 // tweens
 typedef float(*Formula)(float);
-enum class TweenValue: char {
-   none, integer, floating, v2, v3, v4, r4, color
+
+enum TweenValue: char {
+   TWEENVALUE_NONE,
+   TWEENVALUE_INTEGER,
+   TWEENVALUE_FLOATING,
+   TWEENVALUE_V2,
+   TWEENVALUE_V3,
+   TWEENVALUE_V4,
+   TWEENVALUE_R4,
+   TWEENVALUE_COLOR
 };
 
-enum class TweenType: char {
-   automatic, manual, loop, pingpong
+enum TweenType: char {
+   TWEENTYPE_AUTO,
+   TWEENTYPE_MANUAL,
+   TWEENTYPE_LOOP,
+   TWEENTYPE_PINGPONG
 };
 
 struct TweenID {
@@ -220,8 +231,8 @@ struct Tween {
    TweenID root = 0;
    TweenID chained = 0;
    TweenID paralleled = 0;
-   TweenValue value = TweenValue::none;
-   TweenType type = TweenType::automatic;
+   TweenValue value = TWEENVALUE_NONE;
+   TweenType type = TWEENTYPE_AUTO;
 
    bool reversed = false;
    bool stopped = false;
@@ -246,13 +257,13 @@ struct Tween {
 };
 
 // create tweens
-TweenID createTween(int *value, int target, float time, Formula formula = linear, TweenType type = TweenType::automatic);
-TweenID createTween(float *value, float target, float time, Formula formula = linear, TweenType type = TweenType::automatic);
-TweenID createTween(Vector2 *value, Vector2 target, float time, Formula formula = linear, TweenType type = TweenType::automatic);
-TweenID createTween(Vector3 *value, Vector3 target, float time, Formula formula = linear, TweenType type = TweenType::automatic);
-TweenID createTween(Vector4 *value, Vector4 target, float time, Formula formula = linear, TweenType type = TweenType::automatic);
-TweenID createTween(Rectangle *value, Rectangle target, float time, Formula formula = linear, TweenType type = TweenType::automatic);
-TweenID createTween(Color *value, Color target, float time, Formula formula = linear, TweenType type = TweenType::automatic);
+TweenID createTween(int *value, int target, float time, Formula formula = linear, TweenType type = TWEENTYPE_AUTO);
+TweenID createTween(float *value, float target, float time, Formula formula = linear, TweenType type = TWEENTYPE_AUTO);
+TweenID createTween(Vector2 *value, Vector2 target, float time, Formula formula = linear, TweenType type = TWEENTYPE_AUTO);
+TweenID createTween(Vector3 *value, Vector3 target, float time, Formula formula = linear, TweenType type = TWEENTYPE_AUTO);
+TweenID createTween(Vector4 *value, Vector4 target, float time, Formula formula = linear, TweenType type = TWEENTYPE_AUTO);
+TweenID createTween(Rectangle *value, Rectangle target, float time, Formula formula = linear, TweenType type = TWEENTYPE_AUTO);
+TweenID createTween(Color *value, Color target, float time, Formula formula = linear, TweenType type = TWEENTYPE_AUTO);
 
 // update tweens
 void updateTweens(float DT);

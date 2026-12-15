@@ -12,6 +12,7 @@ SRU-Lib is a simple C++ utility library designed for use with Raylib to reduce r
 - - [constants.hpp](#constantshpp)
 - - [error.hpp](#errorhpp)
 - - [file.hpp](#filehpp)
+- - [input.hpp](#inputhpp)
 - - [particles.hpp](#particleshpp)
 - - [random.hpp](#randomhpp)
 - - [render.hpp](#renderhpp)
@@ -108,6 +109,7 @@ Here you will find the documentation of all headers, functions and structures fo
 - [constants.hpp](#constantshpp)
 - [error.hpp](#errorhpp)
 - [file.hpp](#filehpp)
+- [input.hpp](#inputhpp)
 - [particles.hpp](#particleshpp)
 - [random.hpp](#randomhpp)
 - [render.hpp](#renderhpp)
@@ -400,7 +402,7 @@ Responsible for customizing error handling used in the library.
 
 ### Log Level
 ```cpp
-enum SRULibLogLevel {
+enum SRULibLogLevel: char {
    SRULIB_LOG_LEVEL_ALL, SRULIB_LOG_LEVEL_ERROR, SRULIB_LOG_LEVEL_NONE
 };
 ```
@@ -564,6 +566,101 @@ std::vector<char> getBoolArrayValue(const std::string &value, char delimiter = '
 std::vector<Line> getDictionaryValue(const std::string &value, char delimiter = ',', char keyValueDelimiter = '=', bool *ok = nullptr);
 ```
 Converts string to specified value. Returns 0/BLACK/empty on fail. Optionally sets **ok** based on success of the conversion. **getIntArrayValue**, **getFloatArrayValue** and **getBoolArrayValue** return values separated by commas. **getDictionaryValue** returns key, value pairs separated by commas.
+
+# input.hpp
+Responsible for providing a blocking, single-use input manager with keybind support.
+
+### KeyState
+```cpp
+enum KeyState: char {
+   KEYSTATE_NONE = 0,
+   KEYSTATE_DOWN = 1,
+   KEYSTATE_PRESSED = 2,
+   KEYSTATE_RELEASED = 4,
+   KEYSTATE_REPEATED = 8,
+};
+```
+Responsible for providing key state flags.
+
+### MouseState
+```cpp
+enum MouseState: char {
+   MOUSESTATE_NONE = 0,
+   MOUSESTATE_DOWN = 1,
+   MOUSESTATE_PRESSED = 2,
+   MOUSESTATE_RELEASED = 4,
+};
+```
+Responsible for providing mouse state flags.
+
+### updateInput
+```cpp
+void updateInput();
+```
+Reset key and mouse state flags.
+
+### Input Blocking
+```cpp
+void blockInput();
+void unblockInput();
+bool isInputBlocked();
+void setMouseOnUI();
+void setMouseOutsideOfUI();
+bool isMouseOnUI();
+```
+Block, unblock input and set mouse on and outside of UI respectively. **blockInput** does not block mouse input. **isInputBlocked** and **isMouseOnUI** returns whether input is blocked and whether mouse is on UI respectively.
+
+### getKey/MouseState
+```cpp
+KeyState getKeyState(int key);
+MouseState getMouseState(int button);
+```
+Get key, mouse state respectively. Accessible using **KeyState** and **MouseState** flags.
+
+### isKey Getters
+```cpp
+bool isKeyDown(int key);
+bool isKeyPressed(int key);
+bool isKeyReleased(int key);
+bool isKeyRepeated(int key);
+```
+Check whether key is down/pressed/released/repeated respectively. Always returns false if input is blocked. A single input can only be checked once in a frame, returning false in the following checks.
+
+### isMouse Getters
+```cpp
+bool isMouseDown(int button);
+bool isMousePressed(int button);
+bool isMouseReleased(int button);
+bool isMouseDownUI(int button);
+bool isMousePressedUI(int button);
+bool isMouseReleasedUI(int button);
+bool isMouseDownOutsideUI(int button);
+bool isMousePressedOutsideUI(int button);
+bool isMouseReleasedOutsideUI(int button);
+```
+Check whether mouse is down/pressed/released respectively. A single click can only be checked once in a frame, returning false in the following checks.
+
+### handle...WithSound
+```cpp
+bool handleKeyPressWithSound(int key, const std::string &sound);
+bool handleKeyReleaseWithSound(int key, const std::string &sound);
+bool handleKeyRepeatWithSound(int key, const std::string &sound);
+bool handleMousePressWithSound(int button, const std::string &sound);
+bool handleMouseReleaseWithSound(int button, const std::string &sound);
+```
+If key/mouse is pressed/released/repeated respectively, play a sound and return true. Works the same as isKey/isMouse getters.
+
+### Reset Input
+```cpp
+void resetKeyDown(int key);
+void resetKeyPressed(int key);
+void resetKeyReleased(int key);
+void resetKeyRepeated(int key);
+void resetMouseDown(int button);
+void resetMousePressed(int button);
+void resetMouseReleased(int button);
+```
+Reset key/mouse down/pressed/released/repeated flag to clear.
 
 # particles.hpp
 Responsible for providing a particle manager.
@@ -1290,16 +1387,26 @@ Function that takes in *t* in range [0; 1] and returns a value roughly in range 
 
 ### TweenValue
 ```cpp
-enum class TweenValue: char {
-   none, integer, floating, v2, v3, v4, r4, color
+enum TweenValue: char {
+   TWEENVALUE_NONE,
+   TWEENVALUE_INTEGER,
+   TWEENVALUE_FLOATING,
+   TWEENVALUE_V2,
+   TWEENVALUE_V3,
+   TWEENVALUE_V4,
+   TWEENVALUE_R4,
+   TWEENVALUE_COLOR
 };
 ```
 Tween value. Applied automatically by [createTween](#createtween) functions.
 
 ### TweenType
 ```cpp
-enum class TweenType: char {
-   automatic, manual, loop, pingpong
+enum TweenType: char {
+   TWEENTYPE_AUTO,
+   TWEENTYPE_MANUAL,
+   TWEENTYPE_LOOP,
+   TWEENTYPE_PINGPONG
 };
 ```
 Tween type. Default is **automatic** - remove the tween when it finishes. **manual** - do not remove the tween automatically and make the user remove it manually using [TweenID::kill](#tweenidkill) function. **loop** - loop the tween until the user stops it. **pingpong** - loop the tween and reverse it on finish (making it bounce back and forth) until the user stops it.
@@ -1428,8 +1535,8 @@ struct Tween {
    TweenID root = 0;
    TweenID chained = 0;
    TweenID paralleled = 0;
-   TweenValue value = TweenValue::none;
-   TweenType type = TweenType::automatic;
+   TweenValue value = TWEENVALUE_NONE;
+   TweenType type = TWEENTYPE_AUTO;
 
    bool reversed = false;
    bool stopped = false;
@@ -1457,13 +1564,13 @@ Tween that holds information necessary for interpolating from a value to a targe
 
 ### createTween
 ```cpp
-TweenID createTween(int *value, int target, float time, Formula formula = linear, TweenType type = TweenType::automatic);
-TweenID createTween(float *value, float target, float time, Formula formula = linear, TweenType type = TweenType::automatic);
-TweenID createTween(Vector2 *value, Vector2 target, float time, Formula formula = linear, TweenType type = TweenType::automatic);
-TweenID createTween(Vector3 *value, Vector3 target, float time, Formula formula = linear, TweenType type = TweenType::automatic);
-TweenID createTween(Vector4 *value, Vector4 target, float time, Formula formula = linear, TweenType type = TweenType::automatic);
-TweenID createTween(Rectangle *value, Rectangle target, float time, Formula formula = linear, TweenType type = TweenType::automatic);
-TweenID createTween(Color *value, Color target, float time, Formula formula = linear, TweenType type = TweenType::automatic);
+TweenID createTween(int *value, int target, float time, Formula formula = linear, TweenType type = TWEENTYPE_AUTO);
+TweenID createTween(float *value, float target, float time, Formula formula = linear, TweenType type = TWEENTYPE_AUTO);
+TweenID createTween(Vector2 *value, Vector2 target, float time, Formula formula = linear, TweenType type = TWEENTYPE_AUTO);
+TweenID createTween(Vector3 *value, Vector3 target, float time, Formula formula = linear, TweenType type = TWEENTYPE_AUTO);
+TweenID createTween(Vector4 *value, Vector4 target, float time, Formula formula = linear, TweenType type = TWEENTYPE_AUTO);
+TweenID createTween(Rectangle *value, Rectangle target, float time, Formula formula = linear, TweenType type = TWEENTYPE_AUTO);
+TweenID createTween(Color *value, Color target, float time, Formula formula = linear, TweenType type = TWEENTYPE_AUTO);
 ```
 Create a new root tween. Must be updated using [updateTweens](#updatetweens). See [Tween Formulas](#tween-formulas) for a list of all built-in formulas. See [TweenType](#tweentype) for further type information.
 
