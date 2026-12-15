@@ -11,6 +11,7 @@ add_library(srulib STATIC
    source/camera.cpp
    source/error.cpp
    source/file.cpp
+   source/input.cpp
    source/particles.cpp
    source/render.cpp
    source/text.cpp
