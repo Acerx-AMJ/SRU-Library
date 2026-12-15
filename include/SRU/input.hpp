@@ -28,9 +28,12 @@ void updateInput();
 
 void blockInput();
 void unblockInput();
+void setInputBlocking(bool block);
 bool isInputBlocked();
+
 void setMouseOnUI();
 void setMouseOutsideOfUI();
+void setMouseOnUI(bool mouseOnUI);
 bool isMouseOnUI();
 
 KeyState getKeyState(int key);

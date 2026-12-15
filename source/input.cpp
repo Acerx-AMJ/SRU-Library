@@ -41,6 +41,10 @@ void unblockInput() {
    shouldBlockInput = false;
 }
 
+void setInputBlocking(bool block) {
+   shouldBlockInput = block;
+}
+
 bool isInputBlocked() {
    return shouldBlockInput;
 }
@@ -51,6 +55,10 @@ void setMouseOnUI() {
 
 void setMouseOutsideOfUI() {
    mouseOnUI = false;
+}
+
+void setMouseOnUI(bool mouseOnUI) {
+   ::mouseOnUI = mouseOnUI;
 }
 
 bool isMouseOnUI() {

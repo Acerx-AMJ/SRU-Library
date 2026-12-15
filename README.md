@@ -615,12 +615,19 @@ Reset key and mouse state flags.
 ```cpp
 void blockInput();
 void unblockInput();
+void setInputBlocking(bool block);
 bool isInputBlocked();
+```
+Block, unblock input, set input blocking and check whether input is blocked respectively. When input is blocked, none of the **isKey...** or **isKeybind...** functions can be used.
+
+### Mouse on UI
+```cpp
 void setMouseOnUI();
 void setMouseOutsideOfUI();
+void setMouseOnUI(bool mouseOnUI);
 bool isMouseOnUI();
 ```
-Block, unblock input and set mouse on and outside of UI respectively. **blockInput** does not block mouse input. **isInputBlocked** and **isMouseOnUI** returns whether input is blocked and whether mouse is on UI respectively.
+Set mouse on UI, set mouse outside of UI, set whether mouse is on UI and check whether mouse is on UI respectively.
 
 ### getKey/MouseState
 ```cpp
