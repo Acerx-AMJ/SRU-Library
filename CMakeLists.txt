@@ -21,6 +21,14 @@ add_library(srulib STATIC
 find_package(raylib 5.5 REQUIRED)
 target_link_libraries(srulib PUBLIC raylib)
 
+target_compile_definitions(${PROJECT_NAME} PUBLIC
+   "SRULIB"
+   "SRULIB_VERSION=(${PROJECT_VERSION_MAJOR}*10000+${PROJECT_VERSION_MINOR}*100+${PROJECT_VERSION_PATCH})"
+   "SRULIB_MAJOR=${PROJECT_VERSION_MAJOR}"
+   "SRULIB_MINOR=${PROJECT_VERSION_MINOR}"
+   "SRULIB_PATCH=${PROJECT_VERSION_PATCH}"
+)
+
 target_include_directories(srulib PUBLIC
    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
    $<INSTALL_INTERFACE:include>)

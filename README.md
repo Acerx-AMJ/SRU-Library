@@ -20,6 +20,7 @@ SRU-Lib is a simple C++ utility library designed for use with Raylib to reduce r
 - - [text.hpp](#texthpp)
 - - [tween.hpp](#tweenhpp)
 - - [util.hpp](#utilhpp)
+- [Macros](#macros)
 - [Credits](#credits)
 
 ## Usage
@@ -1791,6 +1792,14 @@ constexpr inline Color HSV(float h, float s, float v);
 constexpr inline Color HSVA(float h, float s, float v, float a);
 ```
 Returns a HSV color. **H** must be in range [0; 360], **S** in range [0; 1], **V** in range [0; 1] and **A** in range [0; 1].
+
+## Macros
+SRUlib defines some macros by default:
+- **SRULIB** - whether SRUlib is used in the project.
+- **SRULIB_VERSION** - SRUlib version in format **SRULIB_MAJOR** * 10000 + **SRULIB_MINOR** * 100 + **SRULIB_PATCH**
+- **SRULIB_MAJOR** - Major version as integer
+- **SRULIB_MINOR** - Minor version as integer
+- **SRULIB_PATCH** - Patch version as integer
 
 ## Credits
 This project was made by Daniel Vishnevsky and is licensed under MIT License.
