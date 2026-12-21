@@ -369,9 +369,9 @@ void toTitleInPlace(std::string &string) {
       string.front() = toupper(string.front());
    }
 
-   for (size_t i = string.find_first_of(" \n\r\t\v\f_"); i != std::string::npos; i = string.find_first_of(" \n\r\t\v\f_", i + 1)) {
+   for (size_t i = 0; i < string.size(); ++i) {
       if (string[i] == '_') string[i] = ' ';
-      if (i + 1 < string.size() && isalpha(string[i + 1])) string[i + 1] = toupper(string[i + 1]);
+      if (i == 0 || !isalpha(string[i - 1])) string[i] = toupper(string[i]);
    }
 }
 
