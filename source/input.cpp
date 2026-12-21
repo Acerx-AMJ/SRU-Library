@@ -77,7 +77,7 @@ MouseState getMouseState(int button) {
 
 // Check key state
 
-bool isKeyAState(int key, KeyState state) {
+static bool isKeyAState(int key, KeyState state) {
    if (shouldBlockInput) return false;
    bool isState = !(keyState[key] & state);
    keyState[key] = KeyState(keyState[key] | state);
@@ -102,7 +102,7 @@ bool isKeyRepeated(int key) {
 
 // Check keybinds
 
-bool keybindModifiersDown(Keybind keybind) {
+static bool keybindModifiersDown(Keybind keybind) {
    return keybind.meta == isMetaDown && keybind.alt == isAltDown && keybind.ctrl == isCtrlDown && keybind.shift == isShiftDown;
 }
 
@@ -124,7 +124,7 @@ bool isKeybindRepeated(Keybind keybind) {
 
 // Check mouse state
 
-bool isMouseAState(int button, MouseState state) {
+static bool isMouseAState(int button, MouseState state) {
    bool isState = !(mouseState[button] & state);
    mouseState[button] = MouseState(mouseState[button] | state);
    return isState;

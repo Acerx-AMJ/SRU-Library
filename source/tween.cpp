@@ -4,15 +4,15 @@
 #include <vector>
 
 // state
-std::vector<Tween> tweens {{}};
-std::vector<TweenID> availableSpots;
+static inline std::vector<Tween> tweens {{}};
+static inline std::vector<TweenID> availableSpots;
 
 // helper functions
-Rectangle R4Lerp(Rectangle a, Rectangle b, float t) {
+static Rectangle R4Lerp(Rectangle a, Rectangle b, float t) {
    return {Lerp(a.x, b.x, t), Lerp(a.y, b.y, t), Lerp(a.width, b.width, t), Lerp(a.height, b.height, t)};
 }
 
-TweenID pushTween(Tween &tween) {
+static TweenID pushTween(Tween &tween) {
    if (availableSpots.empty()) {
       TweenID ID = tweens.size();
       tweens.push_back(tween);
@@ -202,7 +202,23 @@ TweenID createTween(Color *value, Color target, float time, Formula formula, Twe
 }
 
 // private tween helpers
-void updateTweenStartValues(TweenID ID) {
+static void loopRestart(TweenID ID) {
+   if (!ID.isValid() || ID.tween().type != TWEENTYPE_LOOP) return;
+   Tween &tween = ID.tween();
+
+   switch (tween.value) {
+   case TWEENVALUE_INTEGER:  *tween.ivalue  = tween.istart; break;
+   case TWEENVALUE_FLOATING: *tween.fvalue  = tween.fstart; break;
+   case TWEENVALUE_V2:       *tween.v2value = tween.v2start; break;
+   case TWEENVALUE_V3:       *tween.v3value = tween.v3start; break;
+   case TWEENVALUE_V4:       *tween.v4value = tween.v4start; break;
+   case TWEENVALUE_R4:       *tween.r4value = tween.r4start; break;
+   case TWEENVALUE_COLOR:    *tween.cvalue  = tween.cstart; break;
+   default: break;
+   }
+}
+
+static void updateTweenStartValues(TweenID ID) {
    if (!ID.isValid()) return;
    Tween &tween = ID.tween();
 
@@ -218,7 +234,7 @@ void updateTweenStartValues(TweenID ID) {
    }
 }
 
-void startTween(TweenID ID) {
+static void startTween(TweenID ID) {
    if (!ID.isValid()) return;
    Tween &tween = ID.tween();
 
@@ -228,7 +244,7 @@ void startTween(TweenID ID) {
    }
 }
 
-void updateTween(TweenID ID, float DT) {
+static void updateTween(TweenID ID, float DT) {
    if (!ID.isValid()) return;
    Tween &tween = ID.tween();
    startTween(tween.paralleled);
@@ -241,7 +257,7 @@ void updateTween(TweenID ID, float DT) {
 
    if (!tween.started || tween.killed || tween.finished) return;
    tween.timer += DT;
-   tween.progress = (tween.time == 0.0f ? 0.0f : Clamp(tween.timer / tween.time, 0.0f, 1.0f));
+   tween.progress = (tween.time <= 0.0f ? 1.0f : Clamp(tween.timer / tween.time, 0.0f, 1.0f));
 
    float t = tween.formula(tween.progress);
    switch (tween.value) {
@@ -262,13 +278,13 @@ void updateTween(TweenID ID, float DT) {
    }
 }
 
-bool isTweenFinished(TweenID ID) {
+static bool isTweenFinished(TweenID ID) {
    if (!ID.isValid()) return true;
    Tween &tween = ID.tween();
    return tween.finished && isTweenFinished(tween.paralleled) && isTweenFinished(tween.chained);
 }
 
-void resetTween(TweenID ID) {
+static void resetTween(TweenID ID) {
    if (!ID.isValid()) return;
    Tween &tween = ID.tween();
 
@@ -280,7 +296,7 @@ void resetTween(TweenID ID) {
    tween.progress = 0.0f;
 }
 
-void killTween(TweenID ID) {
+static void killTween(TweenID ID) {
    if (!ID.isValid()) return;
    Tween &tween = ID.tween();
 
@@ -292,7 +308,7 @@ void killTween(TweenID ID) {
    tween.killed = true;
 }
 
-void reverseTween(TweenID ID) {
+static void reverseTween(TweenID ID) {
    if (!ID.isValid()) return;
    Tween &tween = ID.tween();
 
@@ -337,6 +353,7 @@ void TweenID::restart() {
    r.stopped = false;
 
    if (r.reversed) reverse();
+   loopRestart(r.id);
    resetTween(r.id);
    startTween(r.id);
 }
@@ -382,7 +399,7 @@ bool TweenID::isRoot() {
 
 Tween &TweenID::tween() {
    if (!isValid()) {
-      SRULibWarning("srulib::TweenID::tween: tried to get tween from invalid ID %llu.\n", ID);
+      SRULibWarning("srulib::TweenID::tween: tried to get tween from invalid ID %zu.\n", ID);
       return tweens[0];
    }
    return tweens[ID];
@@ -390,7 +407,7 @@ Tween &TweenID::tween() {
 
 Tween &TweenID::root() {
    if (!isValid()) {
-      SRULibWarning("srulib::TweenID::root: tried to get root from invalid ID %llu.\n", ID);
+      SRULibWarning("srulib::TweenID::root: tried to get root from invalid ID %zu.\n", ID);
       return tweens[0];
    }
    Tween &tween = tweens[ID];

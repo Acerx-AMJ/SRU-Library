@@ -32,7 +32,7 @@ struct SRUCamera {
    // probably want to pass WASD and GetMouseWheelMove(). The camera speed scales
    // with camera zoom, so the same distance is always covered.
    void moveAround(int up, int down, int left, int right, float speed, float dt);
-   void zoomInOut(float delta, float speed, float dt);
+   void zoomInOut(float delta, float speed);
 
    // Members
 

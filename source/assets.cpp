@@ -9,7 +9,7 @@ static std::unordered_map<std::string, Model> models;
 static std::unordered_map<std::string, std::vector<Sound>> sounds;
 
 static Texture fallbackTexture {0};
-static Font fallbackFont {0};
+static Font fallbackFont = GetFontDefault();
 static Shader fallbackShader {0};
 static Model fallbackModel {{}, 0};
 static std::vector<Sound> fallbackSound;
@@ -177,7 +177,8 @@ void loadSounds(const std::string &path) {
 
       std::string stem = file.path().stem().string();
       if (!stem.empty() && isdigit(stem.back())) {
-         stem = stem.substr(0, stem.find_last_not_of("1234567890") + 1);
+         size_t pos = stem.find_last_not_of("1234567890");
+         if (pos != std::string::npos) stem = stem.substr(0, pos + 1);
       }
       loadSoundIntoPool(stem, file.path().string());
    }
@@ -256,7 +257,8 @@ void loadAssets(const std::string &path) {
          case FILETYPE_SOUND: {
             std::string stem = file.path().stem().string();
             if (!stem.empty() && isdigit(stem.back())) {
-               stem = stem.substr(0, stem.find_last_not_of("1234567890") + 1);
+               size_t pos = stem.find_last_not_of("1234567890");
+               if (pos != std::string::npos) stem = stem.substr(0, pos + 1);
             }
             loadSoundIntoPool(stem, file.path().string());
             break;
@@ -309,6 +311,7 @@ void unloadTextures() {
    }
    if (IsTextureValid(fallbackTexture)) {
       UnloadTexture(fallbackTexture);
+      fallbackTexture = {0};
    }
    textures.clear();
 }

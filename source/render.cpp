@@ -5,15 +5,15 @@
 #include "SRU/util.hpp"
 
 // helper functions
-Rectangle getSource(Rectangle source, Texture texture) {
+static Rectangle getSource(Rectangle source, Texture texture) {
    return source == FULL_SOURCE ? getSource(texture) : source;
 }
 
-Rectangle getArea(Rectangle area) {
+static Rectangle getArea(Rectangle area) {
    return area == WINDOW_AREA ? getWindowArea() : area;
 }
 
-Vector2 getSizeFromRatioType(float width, float height, int type) {
+static Vector2 getSizeFromRatioType(float width, float height, int type) {
    if (type == CUBIC_RATIO) {
       return V2(fminf(width, height));
    }
@@ -249,7 +249,8 @@ Vector2 getGridCell(Rectangle grid, int columns, int rows, Vector2 position) {
       return GRID_CELL_INVALID;
    }
    Vector2 local = position - R4pos(grid);
-   return V2(fminf(local.x / (grid.width / columns), columns - 1), fminf(local.y / (grid.height / rows), rows - 1));
+   Vector2 scaled = local / V2(grid.width / columns, grid.height / rows);
+   return V2(floorf(Clamp(scaled.x, 0, columns - 1)), floorf(Clamp(scaled.y, 0, rows - 1)));
 }
 
 Vector2 snapToGrid(Rectangle grid, int columns, int rows, Vector2 position, Vector2 origin) {
@@ -260,28 +261,17 @@ Vector2 snapToGrid(Rectangle grid, int columns, int rows, Vector2 position, Vect
    return gridPosition(grid, columns, rows, cell.x, cell.y, origin);
 }
 
-// Origin/source utility
-Vector2 getTextSize(Font font, const char *text, float fontSize, float spacing) {
-   return MeasureTextEx(font, text, fontSize, spacing);
-}
-
-Vector2 getTextOrigin(Font font, const char *text, float fontSize, float spacing, Vector2 origin) {
-   return MeasureTextEx(font, text, fontSize, spacing) * origin;
-}
-
 // Render utility
 void drawText(Font font, Vector2 position, const char *text, float fontSize, Vector2 origin, Color color, float rotation) {
-   float spacing = fitSpacing(fontSize);
-   Vector2 textOrigin = getTextOrigin(font, text, fontSize, spacing, origin);
-   DrawTextPro(font, text, position, textOrigin, rotation, fontSize, spacing, color);
+   Vector2 textOrigin = getTextOrigin(font, text, fontSize, origin);
+   DrawTextPro(font, text, position, textOrigin, rotation, fontSize, fitSpacing(fontSize), color);
 }
 
 void drawTextResponsive(Font font, Vector2 ratio, const char *text, float fontSize, Vector2 origin, Color color, Rectangle area, float rotation) {
    float fontSizeScaled = getFontSizeScaled(fontSize);
-   float spacingScaled = fitSpacing(fontSizeScaled);
-   Vector2 textOrigin = getTextOrigin(font, text, fontSizeScaled, spacingScaled, origin);
+   Vector2 textOrigin = getTextOrigin(font, text, fontSizeScaled, origin);
    Vector2 position = mapRatioToArea(ratio, getArea(area));
-   DrawTextPro(font, text, position, textOrigin, rotation, fontSizeScaled, spacingScaled, color);
+   DrawTextPro(font, text, position, textOrigin, rotation, fontSizeScaled, fitSpacing(fontSizeScaled), color);
 }
 
 void drawText(const std::string &font, Vector2 position, const char *text, float fontSize, Vector2 origin, Color color, float rotation) {
@@ -369,6 +359,7 @@ Animation::Animation(size_t ID, bool paused, bool flipX, bool flipY, bool random
    if (randomStart) {
       AnimationConfig &config = getAnimation(ID);
       timer = randomFloat(0.0f, config.frameTime);
+      if (config.frameCount != 0) frame = randomIndex(config.frameCount);
    }
 }
 
@@ -377,6 +368,7 @@ Animation::Animation(size_t ID, bool randomStart)
    if (randomStart) {
       AnimationConfig &config = getAnimation(ID);
       timer = randomFloat(0.0f, config.frameTime);
+      if (config.frameCount != 0) frame = randomIndex(config.frameCount);
    }
 }
 
@@ -387,7 +379,7 @@ AnimationID pushAnimation(AnimationConfig config) {
 
 AnimationConfig &getAnimation(AnimationID ID) {
    if (ID <= 0 || ID >= animationConfig.size()) {
-      SRULibWarning("srulib::getAnimation: ID %llu is out of bounds.\n", ID);
+      SRULibWarning("srulib::getAnimation: ID %zu is out of bounds.\n", ID);
       return animationConfig[0];
    }
    return animationConfig[ID];
@@ -435,7 +427,7 @@ void forceAnimationState(Animation &animation, AnimationID ID) {
 
 void animate(Animation &animation, float DT) {
    AnimationConfig &config = getAnimation(animation.ID);
-   if (animation.paused || (animation.finished && !config.loop)) {
+   if (animation.paused || (animation.finished && !config.loop) || config.frameCount == 0 || config.frameTime <= 0.0f) {
       return;
    }
 
@@ -444,6 +436,7 @@ void animate(Animation &animation, float DT) {
       animation.timer -= config.frameTime;
       animation.frame = (animation.frame + 1) % config.frameCount;
       if (animation.frame == 0) {
+         if (!config.loop) animation.frame = config.frameCount - 1;
          animation.finished = true;
       }
    }

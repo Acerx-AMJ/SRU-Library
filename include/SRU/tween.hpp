@@ -3,19 +3,19 @@
 #include <raylib.h>
 
 // formulas
-constexpr inline float linear(float t) {
+inline float linear(float t) {
    return t;
 }
 
-constexpr inline float quadratic(float t) {
+inline float quadratic(float t) {
    return t * t;
 }
 
-constexpr inline float quadraticOut(float t) {
+inline float quadraticOut(float t) {
    return t * (2.0f - t);
 }
 
-constexpr inline float quadraticInOut(float t) {
+inline float quadraticInOut(float t) {
    t *= 2.0f;
    if (t < 1.0f) {
       return 0.5f * t * t;
@@ -24,16 +24,16 @@ constexpr inline float quadraticInOut(float t) {
    return -0.5f * (t * (t - 2.0f) - 1.0f);
 }
 
-constexpr inline float cubic(float t) {
+inline float cubic(float t) {
    return t * t * t;
 }
 
-constexpr inline float cubicOut(float t) {
+inline float cubicOut(float t) {
    t -= 1.0f;
    return t * t * t + 1;
 }
 
-constexpr inline float cubicInOut(float t) {
+inline float cubicInOut(float t) {
    t *= 2.0f;
    if (t < 1.0f) {
       return 0.5f * t * t * t;
@@ -42,27 +42,27 @@ constexpr inline float cubicInOut(float t) {
    return 0.5f * (t * t * t + 2);
 }
 
-constexpr inline float sinusoidal(float t) {
+inline float sinusoidal(float t) {
    return 1.0f - std::cos(t * PI / 2.0f);
 }
 
-constexpr inline float sinusoidalOut(float t) {
+inline float sinusoidalOut(float t) {
    return std::sin(t * PI / 2.0f);
 }
 
-constexpr inline float sinusoidalInOut(float t) {
+inline float sinusoidalInOut(float t) {
    return 0.5f * (1.0f - std::cos(PI * t));
 }
 
-constexpr inline float exponential(float t) {
+inline float exponential(float t) {
    return t == 0.0f ? 0.0f : std::pow(1024.0f, t - 1.0f);
 }
 
-constexpr inline float exponentialOut(float t) {
+inline float exponentialOut(float t) {
    return t == 1.0f ? 1.0f : 1.0f - std::pow(2.0f, -10.0f * t);
 }
 
-constexpr inline float exponentialInOut(float t) {
+inline float exponentialInOut(float t) {
    if (t == 0.0f) return 0.0f;
    if (t == 1.0f) return 1.0f;
    t *= 2.0f;
@@ -70,16 +70,16 @@ constexpr inline float exponentialInOut(float t) {
    return 0.5f * (-std::pow(2.0f, -10.0f * (t - 1.0f)) + 2.0f);
 }
 
-constexpr inline float circular(float t) {
+inline float circular(float t) {
    return 1.0f - std::sqrt(1.0f - t * t);
 }
 
-constexpr inline float circularOut(float t) {
+inline float circularOut(float t) {
    t -= 1.0f;
    return std::sqrt(1.0f - t * t);
 }
 
-constexpr inline float circularInOut(float t) {
+inline float circularInOut(float t) {
    t *= 2.0f;
    if (t < 1.0f) {
       return -0.5f * (std::sqrt(1.0f - t * t) - 1.0f);
@@ -88,19 +88,19 @@ constexpr inline float circularInOut(float t) {
    return 0.5f * (std::sqrt(1.0f - t * t) + 1.0f);
 }
 
-constexpr inline float elastic(float t) {
+inline float elastic(float t) {
    if (t == 0.0f) return 0.0f;
    if (t == 1.0f) return 1.0f;
    return -std::pow(2.0f, 10.0f * (t - 1.0f)) * std::sin((t - 1.1f) * 5.0f * PI);
 }
 
-constexpr inline float elasticOut(float t) {
+inline float elasticOut(float t) {
    if (t == 0.0f) return 0.0f;
    if (t == 1.0f) return 1.0f;
    return std::pow(2.0f, -10.0f * t) * std::sin((t - 0.1f) * 5.0f * PI) + 1.0f;
 }
 
-constexpr inline float elasticInOut(float t) {
+inline float elasticInOut(float t) {
    if (t == 0.0f) return 0.0f;
    if (t == 1.0f) return 1.0f;
    t *= 2.0f;
@@ -110,18 +110,18 @@ constexpr inline float elasticInOut(float t) {
    return 0.5f * std::pow(2.0f, -10.0f * (t - 1.0f)) * std::sin((t - 1.1f) * 5.0f * PI) + 1.0f;
 }
 
-constexpr inline float back(float t) {
+inline float back(float t) {
    float s = 1.70158f;
    return t * t * ((s + 1.0f) * t - s);
 }
 
-constexpr inline float backOut(float t) {
+inline float backOut(float t) {
    float s = 1.70158f;
    t -= 1.0f;
    return t * t * ((s + 1.0f) * t + s) + 1.0f;
 }
 
-constexpr inline float backInOut(float t) {
+inline float backInOut(float t) {
    float s = 1.70158f * 1.525f;
    t *= 2.0f;
    if (t < 1.0f) {
@@ -131,12 +131,12 @@ constexpr inline float backInOut(float t) {
    return 0.5f * (t * t * ((s + 1.0f) * t + s) + 2.0f);
 }
 
-constexpr inline float bounceOut(float t);
-constexpr inline float bounce(float t) {
+inline float bounceOut(float t);
+inline float bounce(float t) {
    return 1.0f - bounceOut(1.0f - t);  
 }
 
-constexpr inline float bounceOut(float t) {
+inline float bounceOut(float t) {
    if (t < (1.0f / 2.75f)) {
       return 7.5625f * t * t;
    } else if (t < (2.0f / 2.75f)) {
@@ -151,7 +151,7 @@ constexpr inline float bounceOut(float t) {
    }
 }
 
-constexpr inline float bounceInOut(float t) {
+inline float bounceInOut(float t) {
    if (t < 0.5f) {
       return bounce(t * 2.0f) * 0.5f;
    }

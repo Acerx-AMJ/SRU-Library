@@ -6,7 +6,7 @@
 
 SRUCamera::SRUCamera(Rectangle view) {
    this->offset = getWindowSize() / 2.0f;
-   this->position = R4origin(view, CENTER);
+   this->position = R4anchor(view, TOP_LEFT, CENTER);
    this->zoom = fminf(GetScreenWidth() / view.width, GetScreenHeight() / view.height);
    snap();
 }
@@ -108,6 +108,6 @@ void SRUCamera::moveAround(int up, int down, int left, int right, float speed, f
    position += direction * (speed * dt / camera.zoom);
 }
 
-void SRUCamera::zoomInOut(float delta, float speed, float dt) {
-   zoom *= expf(delta * speed * dt);
+void SRUCamera::zoomInOut(float delta, float speed) {
+   zoom *= expf(delta * speed);
 }

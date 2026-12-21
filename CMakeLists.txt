@@ -18,7 +18,7 @@ add_library(srulib STATIC
    source/tween.cpp
 )
 
-find_package(raylib REQUIRED)
+find_package(raylib 5.5 REQUIRED)
 target_link_libraries(srulib PUBLIC raylib)
 
 target_include_directories(srulib PUBLIC

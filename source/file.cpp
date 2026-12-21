@@ -22,7 +22,7 @@ std::string getRandomLineFromFile(const std::string &path, int type, const std::
 
 std::vector<Line> getKeyValueVectorFromFile(const std::string &path, const std::string &delimiter, int type, const std::string &comment) {
    std::vector<Line> output;
-   getKeyValueVectorFromFile(output, path, delimiter, type, comment);
+   getKeyValueVectorFromFileInPlace(output, path, delimiter, type, comment);
    return output;
 }
 
@@ -50,7 +50,7 @@ void getLinesFromFileInPlace(std::vector<std::string> &output, const std::string
    std::string line;
    while (std::getline(file, line)) {
       if (type == FILE_TRIMMED_COMMENTS && !comment.empty()) {
-         if (size_t pos = line.find_first_of(comment); pos != std::string::npos) {
+         if (size_t pos = line.find(comment); pos != std::string::npos) {
             line.erase(pos);
          }
       }
@@ -78,7 +78,7 @@ void getRandomLineFromFileInPlace(std::string &output, const std::string &path, 
 
    while (std::getline(file, line)) {
       if (type == FILE_TRIMMED_COMMENTS && !comment.empty()) {
-         if (size_t pos = line.find_first_of(comment); pos != std::string::npos) {
+         if (size_t pos = line.find(comment); pos != std::string::npos) {
             line.erase(pos);
          }
       }
@@ -105,7 +105,7 @@ void getKeyValuePairFromFileInPlace(std::unordered_map<std::string, std::string>
    std::string line;
    while (std::getline(file, line)) {
       if (type == FILE_TRIMMED_COMMENTS && !comment.empty()) {
-         if (size_t pos = line.find_first_of(comment); pos != std::string::npos) {
+         if (size_t pos = line.find(comment); pos != std::string::npos) {
             line.erase(pos);
          }
       }
@@ -142,7 +142,7 @@ void getKeyValuePairFromFileInPlace(std::unordered_map<std::string, std::string>
    }
 }
 
-void getKeyValueVectorFromFile(std::vector<Line> &output, const std::string &path, const std::string &delimiter, int type, const std::string &comment) {
+void getKeyValueVectorFromFileInPlace(std::vector<Line> &output, const std::string &path, const std::string &delimiter, int type, const std::string &comment) {
    std::ifstream file (path);
    if (!file.is_open()) {
       SRULibWarning("srulib::getKeyValueVectorFromFileInPlace/srulib::getKeyValueVectorFromFile: Could not open file '%s'. Path exists: %d. Path is file: %d. If both are true check your permissions.\n", path.c_str(), std::filesystem::exists(path), std::filesystem::is_regular_file(path));
@@ -152,7 +152,7 @@ void getKeyValueVectorFromFile(std::vector<Line> &output, const std::string &pat
    std::string line;
    while (std::getline(file, line)) {
       if (type == FILE_TRIMMED_COMMENTS && !comment.empty()) {
-         if (size_t pos = line.find_first_of(comment); pos != std::string::npos) {
+         if (size_t pos = line.find(comment); pos != std::string::npos) {
             line.erase(pos);
          }
       }
@@ -190,7 +190,7 @@ void getKeyValueVectorFromFile(std::vector<Line> &output, const std::string &pat
 }
 
 void getFileContentsInPlace(std::string &output, const std::string &path) {
-   std::ifstream file (path);
+   std::ifstream file (path, std::ios::binary);
    if (!file.is_open()) {
       SRULibWarning("srulib::getFileContentsInPlace/srulib::getFileContents: Could not open file '%s'. Path exists: %d. Path is file: %d. If both are true check your permissions.\n", path.c_str(), std::filesystem::exists(path), std::filesystem::is_regular_file(path));
       return;
@@ -272,7 +272,7 @@ bool createDirectory(const std::string &path) {
 
 bool deleteFile(const std::string &path) {
    try {
-      return std::filesystem::remove_all(path) > 0;
+      return std::filesystem::remove(path);
    }
    catch (...) {
       SRULibWarning("srulib::deleteFile: Could not delete file '%s'. Path exists: %d. If it is true check your permissions.\n", path.c_str(), std::filesystem::exists(path));
@@ -282,7 +282,7 @@ bool deleteFile(const std::string &path) {
 
 bool copyFile(const std::string &path, const std::string &destination) {
    try {
-      std::filesystem::copy(path, destination, std::filesystem::copy_options::recursive | std::filesystem::copy_options::update_existing);
+      std::filesystem::copy(path, destination, std::filesystem::copy_options::recursive | std::filesystem::copy_options::overwrite_existing);
       return true;
    }
    catch (...) {
@@ -344,10 +344,8 @@ std::vector<Header> getHeadersFromConfig(const std::string &path, const std::str
       size_t end = line.find(headerEnd);
 
       if ((headerStart.empty() || start == 0) && (headerEnd.empty() || end == line.size() - headerEnd.size())) {
-         if (initialized) {
-            headers.push_back(header);
-            header = {};
-         }
+         if (initialized) headers.push_back(header);
+         header = {};
 
          size_t nameStart = start + headerStart.size();
          header.name = line.substr(nameStart, end - nameStart);

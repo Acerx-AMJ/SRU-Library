@@ -151,14 +151,15 @@ void wrapInPlace(std::string &string, Font font, float maxWidth, float fontSize)
       }
 
       size_t cut = left > 0 ? left - 1 : 0;
-      bool punctuation = (cut < split.size() && std::ispunct(split[cut]));
-      if (punctuation) cut += 1;
+      bool forced = (cut == 0); // not a single character fits
+      if (forced) cut = 1;
+      else if (std::ispunct((unsigned char)split[cut])) cut += 1;
 
       std::string_view truncated = split.substr(0, cut);
       std::string_view remainder = split.substr(cut);
-      bool dash = !truncated.empty() && !remainder.empty() && std::isalpha(truncated.back()) && std::isalpha(remainder.front());
+      bool dash = !forced && !truncated.empty() && !remainder.empty() && std::isalpha((unsigned char)truncated.back()) && std::isalpha((unsigned char)remainder.front());
 
-      if (!remainder.empty() && std::isspace(remainder.front())) {
+      if (!remainder.empty() && std::isspace((unsigned char)remainder.front())) {
          remainder = remainder.substr(1);
       }
       string += truncated;
@@ -256,14 +257,14 @@ void fitInsideInPlace(std::string &string, Font font, Vector2 maxSize, float fon
          }
       }
       size_t cut = left > 0 ? left - 1 : 0;
-      bool punctuation = (cut < split.size() && std::ispunct(split[cut]));
+      bool punctuation = (cut < split.size() && std::ispunct((unsigned char)split[cut]));
       if (punctuation) cut += 1;
 
       std::string_view truncated = split.substr(0, cut);
       std::string_view remainder = split.substr(cut);
-      bool dash = !truncated.empty() && !remainder.empty() && std::isalpha(truncated.back()) && std::isalpha(split.front());
+      bool dash = !truncated.empty() && !remainder.empty() && std::isalpha((unsigned char)truncated.back()) && std::isalpha((unsigned char)remainder.front());
 
-      if (!remainder.empty() && std::isspace(remainder.front())) {
+      if (!remainder.empty() && std::isspace((unsigned char)remainder.front())) {
          remainder = remainder.substr(1);
       }
       std::string line = std::string(truncated) + (dash ? "-" : "");
@@ -313,12 +314,12 @@ void divideTextInPlace(std::vector<std::string> &output, const std::string &stri
          continue;
       }
 
-      bool punctuation = !std::ispunct(view[left - 1]);
+      bool punctuation = !std::ispunct((unsigned char)view[left - 1]);
       truncated = view.substr(0, left - punctuation);
       view = view.substr(left - punctuation);
       
-      bool dash = !truncated.empty() && !view.empty() && std::isalpha(truncated.back()) && std::isalpha(view.front());
-      if (!view.empty() && std::isspace(view.front())) {
+      bool dash = !truncated.empty() && !view.empty() && std::isalpha((unsigned char)truncated.back()) && std::isalpha((unsigned char)view.front());
+      if (!view.empty() && std::isspace((unsigned char)view.front())) {
          view = view.substr(1);
       }
       output.push_back(truncated + (dash ? "-\n" : "\n"));
@@ -393,6 +394,11 @@ void trimRightInPlace(std::string &string) {
 }
 
 void splitInPlace(std::vector<std::string> &output, const std::string &string, char delimiter) {
+   if (string.empty()) {
+      output.push_back("");
+      return;
+   }
+
    size_t delimiterCount = std::count(string.begin(), string.end(), delimiter);
    output.reserve(output.size() + delimiterCount + 1);
 
@@ -409,6 +415,11 @@ void splitInPlace(std::vector<std::string> &output, const std::string &string, c
 }
 
 void splitInPlace(std::vector<std::string> &output, const std::string &string, const std::string &delimiter) {
+   if (delimiter.empty()) {
+      output.push_back(string);
+      return;
+   }
+
    size_t delimiterCount = 0;
    for (size_t offset = string.find(delimiter); offset != std::string::npos; offset = string.find(delimiter, offset + delimiter.length())) {
       delimiterCount += 1;

@@ -14,8 +14,8 @@ struct Particle {
       : texture(texture), position(position), velocity(velocity), acceleration(acceleration), size(size), scale(scale), rotation(rotation), rotationVelocity(rotationVelocity), friction(friction), lifetime(lifetime), splitX(splitX), splitY(splitY), splitWidth(splitWidth), splitHeight(splitHeight) {}
 
    Texture2D *texture = nullptr;
-   Vector2 position, velocity, acceleration;
-   Vector2 size;
+   Vector2 position = {}, velocity = {}, acceleration = {};
+   Vector2 size = {};
    float scale = 1.0f;
    float rotation = 0.0f;
    float rotationVelocity = 0.0f;

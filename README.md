@@ -141,12 +141,12 @@ void loadShaders(const std::string &path);
 void loadModels(const std::string &path);
 void loadSounds(const std::string &path);
 ```
-Load all files as assets recursively from the given path. Creates the folder if it doesn't already exist and won't load any assets if the path provided is not a directory. **loadSounds** automatically groups sounds with the same name but with different numbering together in a pool (e.g. sound, sound1, sound2, ...) and **loadShader** automatically groups vertex (.vs) and fragment (.fs) shaders with the same name together. See [loadAsset](#loadasset) family of functions for more info on loading.
+Load all files as assets recursively from the given path. Creates the folder if it doesn't already exist and won't load any assets if the path provided is not a directory. **loadSounds** automatically groups sounds with the same name but with different numbering together in a pool (e.g. sound, sound1, sound2, ...), but won't touch sounds with names that only contain numbers, and **loadShader** automatically groups vertex (.vs) and fragment (.fs) shaders with the same name together. See [loadAsset](#loadasset) family of functions for more info on loading.
 
 ```cpp
 void loadAssets(const std::string &path);
 ```
-Load all files recursively as assets based on the file extension. Only loads file types supported by [Raylib](https://github.com/raysan5/raylib/blob/master/FAQ.md#what-file-formats-are-supported-by-raylib) and .vs and .fs files. Creates the folder if it does not exist and won't load any assets if the path provided is not a directory. Automatically groups sounds with the same name but with different numbering together in a pool (e.g. sound, sound1, sound2, ...) and vertex (.vs) and fragment (.fs) shaders with the same name together. See [loadAsset](#loadasset) family of functions for more info on loading.
+Load all files recursively as assets based on the file extension. Only loads file types supported by [Raylib](https://github.com/raysan5/raylib/blob/master/FAQ.md#what-file-formats-are-supported-by-raylib) and .vs and .fs files. Creates the folder if it does not exist and won't load any assets if the path provided is not a directory. Automatically groups sounds with the same name but with different numbering together in a pool (e.g. sound, sound1, sound2, ...), but won't touch sounds with names that only contain numbers, and vertex (.vs) and fragment (.fs) shaders with the same name together. See [loadAsset](#loadasset) family of functions for more info on loading.
 
 ### unloadAsset
 ```cpp
@@ -348,7 +348,7 @@ Use the passed keys to move the camera around. Moves the same distance no matter
 
 ### SRUCamera::zoomInOut
 ```cpp
-void SRUCamera::zoomInOut(float delta, float speed, float dt);
+void SRUCamera::zoomInOut(float delta, float speed);
 ```
 Zoom in and out based on delta. Usually, you'll want to pass the return of **GetMouseWheelMove()**.
 
@@ -487,7 +487,7 @@ Reads entire file into a string.
 void getLinesFromFileInPlace(std::vector<std::string> &output, const std::string &path, int type = FILE_TRIMMED, const std::string &comment = "");
 void getRandomLineFromFileInPlace(std::string &output, const std::string &path, int type = FILE_TRIMMED, const std::string &comment = "");
 void getKeyValuePairFromFileInPlace(std::unordered_map<std::string, std::string> &output, const std::string &path, const std::string &delimiter = "=", int type = FILE_TRIMMED, const std::string &comment = "");
-void getKeyValueVectorFromFile(std::vector<Line> &output, const std::string &path, const std::string &delimiter = "=", int type = FILE_TRIMMED, const std::string &comment = "");
+void getKeyValueVectorFromFileInPlace(std::vector<Line> &output, const std::string &path, const std::string &delimiter = "=", int type = FILE_TRIMMED, const std::string &comment = "");
 void getFileContentsInPlace(std::string &output, const std::string &path);
 ```
 Same as the previous functions but store output directly in a variable.

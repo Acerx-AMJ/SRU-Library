@@ -82,8 +82,8 @@ void updateParticleCluster(ParticleCluster &cluster, float DT) {
       particle.age += DT;
       particle.position += particle.velocity * DT;
       particle.velocity += particle.acceleration * DT;
-      particle.velocity *= (1.0f - particle.friction * DT);
-      particle.size += V2(particle.scale * DT);
+      particle.velocity *= std::exp(-particle.friction * DT);
+      particle.size = Vector2Max(V2(0), particle.size + V2(particle.scale * DT));
       particle.rotation += particle.rotationVelocity * DT;
    }
 
@@ -108,14 +108,15 @@ void drawParticleCluster(const std::string &name) {
 
 void drawParticleCluster(const ParticleCluster &cluster) {
    for (const Particle &particle: cluster.cluster) {
+      float lifetime = (particle.lifetime == 0.0f ? 1.0f : particle.lifetime);
       if (particle.texture && (particle.splitWidth != 0 || particle.splitHeight != 0)) {
          float unitX = (float)particle.texture->width / particle.splitWidth;
          float unitY = (float)particle.texture->height / particle.splitHeight;
          Rectangle source = {particle.splitX * unitX, particle.splitY * unitY, unitX, unitY};
-         drawTexture(*particle.texture, particle.position, particle.size, CENTER, Fade(WHITE, 1.0f - particle.age / particle.lifetime), source, particle.rotation);
+         drawTexture(*particle.texture, particle.position, particle.size, CENTER, Fade(WHITE, 1.0f - particle.age / lifetime), source, particle.rotation);
       }
       else if (particle.texture) {
-         drawTexture(*particle.texture, particle.position, particle.size, CENTER, Fade(WHITE, 1.0f - particle.age / particle.lifetime), FULL_SOURCE, particle.rotation);
+         drawTexture(*particle.texture, particle.position, particle.size, CENTER, Fade(WHITE, 1.0f - particle.age / lifetime), FULL_SOURCE, particle.rotation);
       }
    }
 }
@@ -136,14 +137,15 @@ void drawResponsiveParticleCluster(const std::string &name, Rectangle area, int 
 
 void drawResponsiveParticleCluster(const ParticleCluster &cluster, Rectangle area, int type) {
    for (const Particle &particle: cluster.cluster) {
+      float lifetime = (particle.lifetime == 0.0f ? 1.0f : particle.lifetime);
       if (particle.texture && (particle.splitWidth != 0 || particle.splitHeight != 0)) {
          float unitX = (float)particle.texture->width / particle.splitWidth;
          float unitY = (float)particle.texture->height / particle.splitHeight;
          Rectangle source = {particle.splitX * unitX, particle.splitY * unitY, unitX, unitY};
-         drawTextureResponsive(*particle.texture, particle.position, particle.size, CENTER, Fade(WHITE, 1.0f - particle.age / particle.lifetime), source, area, type, particle.rotation);
+         drawTextureResponsive(*particle.texture, particle.position, particle.size, CENTER, Fade(WHITE, 1.0f - particle.age / lifetime), source, area, type, particle.rotation);
       }
       else if (particle.texture) {
-         drawTextureResponsive(*particle.texture, particle.position, particle.size, CENTER, Fade(WHITE, 1.0f - particle.age / particle.lifetime), FULL_SOURCE, area, type, particle.rotation);
+         drawTextureResponsive(*particle.texture, particle.position, particle.size, CENTER, Fade(WHITE, 1.0f - particle.age / lifetime), FULL_SOURCE, area, type, particle.rotation);
       }
    }
 }
@@ -175,7 +177,7 @@ void spawnParticles(const std::string &name, size_t count, Texture *texture, Vec
 }
 
 void spawnParticles(ParticleCluster &cluster, size_t count, Texture *texture, Vector2 position, bool useConfigPosition) {
-   Texture *particleTexture = (texture && !IsTextureValid(*texture) ? cluster.config.texture : texture);
+   Texture *particleTexture = (!texture || !IsTextureValid(*texture) ? cluster.config.texture : texture);
    size_t particleCount = (count == 0 ? cluster.config.count : count);
 
    const Particle &min = cluster.config.minimum;
@@ -197,7 +199,7 @@ void spawnParticles(ParticleCluster &cluster, size_t count, Texture *texture, Ve
          (useConfigPosition ? randomV2(min.position, max.position) : position),
          randomV2(min.velocity, max.velocity),
          randomV2(min.acceleration, max.acceleration),
-         cluster.config.cubic ? randomV2Value(min.size.x, max.size.y) : randomV2(min.size, max.size),
+         cluster.config.cubic ? randomV2Value(min.size.x, max.size.x) : randomV2(min.size, max.size),
          randomFloat(min.scale, max.scale),
          randomFloat(min.rotation, max.rotation),
          randomFloat(min.rotationVelocity, max.rotationVelocity),
