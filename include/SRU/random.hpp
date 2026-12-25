@@ -103,6 +103,11 @@ inline auto &randomElement(T &range) {
    return range[randomIndex(range.size())];
 }
 
+template<class T>
+inline auto randomElement(std::initializer_list<T> list) {
+   return *(list.begin() + randomIndex(list.size()));
+}
+
 // Perlin noise
 
 struct Noise {

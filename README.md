@@ -898,6 +898,9 @@ Returns a vector with all values being a random real number in range [min; max].
 ```cpp
 template<class T>
 inline auto &randomElement(T &range);
+
+template<class T>
+inline auto randomElement(std::initializer_list<T> list);
 ```
 Returns a random element from a container. The container must implement **size()** and **operator[size_t]** functions, like **std::vector** does. Calling this on an empty container will throw.
 
